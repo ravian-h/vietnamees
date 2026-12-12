@@ -277,6 +277,36 @@ window.LESSONS = [
     }
    },
    {
+    "before": 3,
+    "items": [
+     3,
+     4,
+     7,
+     8
+    ],
+    "title": "Eerst het ding, dan de beschrijving",
+    "text": "In het Vietnamees staat het beschrijvende woord ná het woord dat het beschrijft. Precies andersom dan in het Nederlands. **người Hà Lan** = persoon Nederland = Nederlander. **tiếng Việt** = taal Viet = Vietnamees.",
+    "ex": [
+     [
+      "{I} là người Hà Lan",
+      "Ik ben Nederlander"
+     ],
+     [
+      "{I} đang học tiếng Việt",
+      "Ik ben Vietnamees aan het leren"
+     ]
+    ],
+    "q": {
+     "ask": "Hoe zeg je 'Vietnamees (persoon)'? (persoon = người)",
+     "opts": [
+      "người Việt",
+      "Việt người"
+     ],
+     "ok": 0,
+     "why": "Eerst người (persoon), dan Việt: người Việt."
+    }
+   },
+   {
     "before": 5,
     "items": [
      5
@@ -1300,8 +1330,8 @@ window.LESSONS = [
      9,
      10
     ],
-    "title": "Het beschrijvende woord komt achteraan",
-    "text": "In het Vietnamees komt eerst het ding, daarna wat het beschrijft. **Em gái** = jonger broertje-of-zusje + meisje = jongere zus. **Bạn gái** = vriend + meisje = vriendin. Zo ook: người Hà Lan = persoon Nederland = Nederlander.",
+    "title": "Familiewoorden: ook hier de beschrijving achteraan",
+    "text": "Weet je nog uit Kennismaken? Eerst het ding, daarna wat het beschrijft. **Em gái** = jonger broertje-of-zusje + meisje = jongere zus. **Bạn gái** = vriend + meisje = vriendin. Zo ook: người Hà Lan = persoon Nederland = Nederlander.",
     "ex": [
      [
       "em gái",

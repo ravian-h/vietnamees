@@ -185,6 +185,9 @@
   .vbtn { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
   .opt.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .item .slowbtn { width: 36px; height: 36px; font-size: 16px; flex: none; }
+  .introsec { margin-top: 14px; }
+  .learnlist { margin: 6px 0 0; padding-left: 20px; }
+  .learnlist li { margin: 4px 0; }
   .levelup { background: var(--gold); color: #2b2420; border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 12px; text-align: center; }
 </style>
 </head>
@@ -466,6 +469,7 @@ function startPart(i, p) {
   const items = lessonItems(l).slice(a, b);
   const steps = [];
   let group = [];
+  if (!settings.skipIntro) steps.push(partIntroStep(l, p, items));
   const flush = () => { group.forEach(it => steps.push(exStep(it, multi(it) ? 'build' : 'vi'))); group = []; };
   items.forEach(it => {
     (l.tips || []).filter(t => t.before === itemIdx(it)).forEach(t => steps.push(tipStep(t)));
@@ -542,6 +546,27 @@ function introStep(it) {
     const pl = bindPair(st, 'pl', it.vi);
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
     play(it.vi, pl);
+  } };
+}
+
+// Korte intro vóór een deel: wat je gaat leren en welke regels eraan komen (overslaanbaar)
+function partIntroStep(l, p, items) {
+  const parts = lessonParts(l);
+  const tips = (l.tips || []).filter(t => items.some(it => itemIdx(it) === t.before));
+  return { draw(st, done) {
+    st.innerHTML = `<div class="kicker">Deel ${p + 1} van ${parts.length} · ongeveer 5 minuten</div>
+      <div class="card tipcard">
+        <h2>${l.emoji} ${esc(l.title)}</h2>
+        ${p === 0 ? `<p>${esc(l.intro)}</p>` : ''}
+        <div class="introsec"><b>Je leert</b>
+          <ul class="learnlist">${items.map(it => `<li><b>${esc(vi(it.vi))}</b> <span class="muted">${esc(it.nl)}</span></li>`).join('')}</ul></div>
+        ${tips.length ? `<div class="introsec"><b>Regels die eraan komen</b>
+          <ul class="learnlist">${tips.map(t => `<li>💡 ${md(t.title)}</li>`).join('')}</ul></div>` : ''}
+      </div>
+      <p class="center"><label class="muted" style="font-size:14px"><input type="checkbox" id="skipi"> Intro's voortaan overslaan</label></p>
+      <div class="actions"><div class="row"><button class="btn primary" id="go">Begin →</button></div></div>`;
+    st.querySelector('#skipi').onchange = e => { settings.skipIntro = e.target.checked; save('vn.settings', settings); };
+    st.querySelector('#go').onclick = () => done(null);
   } };
 }
 
@@ -895,6 +920,10 @@ function setup() {
         ${first ? '' : `<div class="setting">
           <label>Geluidjes bij goed en fout</label>
           <span class="seg"><button data-s="1" class="${s.sounds !== false ? 'on' : ''}">Aan</button><button data-s="0" class="${s.sounds === false ? 'on' : ''}">Uit</button></span>
+        </div>
+        <div class="setting">
+          <label>Korte intro voor elk deel</label>
+          <span class="seg"><button data-i="1" class="${!s.skipIntro ? 'on' : ''}">Laten zien</button><button data-i="0" class="${s.skipIntro ? 'on' : ''}">Overslaan</button></span>
         </div>`}
         <button class="btn primary block" id="ok" ${s.role ? '' : 'disabled'}>${first ? 'Beginnen' : 'Opslaan'}</button>
         ${first ? '' : '<p class="center"><button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>'}
@@ -902,6 +931,7 @@ function setup() {
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
     $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s.sounds = b.dataset.s === '1'; settings = { ...s }; chime(true); draw(); });
+    $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { s.skipIntro = b.dataset.i === '0'; draw(); });
     document.getElementById('ok').onclick = () => { settings = s; save('vn.settings', s); home(); };
     document.getElementById('bk')?.addEventListener('click', home);
     document.getElementById('reset')?.addEventListener('click', () => {
