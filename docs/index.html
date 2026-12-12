@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học tiếng Việt</title>
+<meta name="theme-color" content="#faf6f0">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiếng Việt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root {
+    --bg: #faf6f0; --card: #fff; --ink: #2b2420; --muted: #7a6f66; --line: #ece4d9;
+    --red: #b3261e; --red-soft: #fbe9e7; --gold: #d9a521; --green: #2e7d4f; --green-soft: #e3f2e8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 48px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; margin: 0; flex: 1; }
+  header h1 small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-size: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 18px;
+    border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.block { width: 100%; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .muted { color: var(--muted); }
+  .review { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; background: var(--red); color: #fff; border: 0; text-align: left; width: 100%; }
+  .review .big { font-size: 30px; font-weight: 800; }
+  .review.empty { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lesson { text-align: left; display: flex; flex-direction: column; gap: 6px; min-height: 120px; }
+  .lesson .emoji { font-size: 28px; }
+  .lesson .t { font-weight: 700; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: auto; }
+  .bar > i { display: block; height: 100%; background: var(--gold); }
+  .intro { background: #fff8e6; border: 1px solid #f1e0b0; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; font-size: 15px; }
+  .items { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 90px; }
+  .item { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; }
+  .item .vi { font-size: 19px; font-weight: 700; }
+  .item .nl { color: var(--muted); font-size: 15px; }
+  .item .note { font-size: 13px; color: var(--red); margin-top: 2px; }
+  .item .play { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-size: 15px; }
+  .item.playing .play { background: var(--red); color: #fff; }
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--bg) 30%); }
+  .actions .row { max-width: 528px; margin: 0 auto; }
+  .back { margin-bottom: 12px; color: var(--muted); font-weight: 600; padding: 4px 0; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 16px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--red); transition: width .25s; }
+  .flash { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; cursor: pointer; }
+  .flash .vi { font-size: 32px; font-weight: 800; }
+  .flash .nl { font-size: 22px; }
+  .flash .hint { color: var(--muted); font-size: 14px; }
+  .flash .note { color: var(--red); font-size: 14px; }
+  .playbig { width: 64px; height: 64px; border-radius: 50%; background: var(--red-soft); color: var(--red); font-size: 22px; }
+  .rate { margin-top: 14px; }
+  .rate .bad { background: var(--red-soft); border-color: #f3c7c2; color: var(--red); }
+  .rate .ok { background: #fff4d6; border-color: #f1e0b0; color: #8a6400; }
+  .rate .good { background: var(--green-soft); border-color: #bfe0cb; color: var(--green); }
+  .q { text-align: center; margin-bottom: 16px; }
+  .q .ask { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .q .prompt { font-size: 28px; font-weight: 800; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { text-align: left; padding: 14px 16px; font-size: 17px; }
+  .opt.right { background: var(--green-soft); border-color: var(--green); }
+  .opt.wrong { background: var(--red-soft); border-color: var(--red); }
+  .seg { display: inline-flex; background: var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .center { text-align: center; }
+  .setting { margin: 16px 0; }
+  .setting label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .setting p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .choice { display: flex; flex-direction: column; gap: 8px; }
+  .choice button { text-align: left; padding: 12px 14px; }
+  .choice button.on { border-color: var(--red); background: var(--red-soft); }
+  .choice b { font-size: 17px; }
+  .done { text-align: center; padding: 30px 16px; }
+  .done .big { font-size: 56px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="data.js"></script>
+<script>
+const $app = document.getElementById('app');
+const DAY = 86400000;
+const INTERVALS = [0, 1, 3, 7, 14, 30, 60]; // dagen per doos
+
+// ---------- opslag ----------
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+let settings = load('vn.settings', null);
+let srs = load('vn.srs', {});
+
+// ---------- helpers ----------
+const ROLES = { anh: { I: 'anh', you: 'em' }, em: { I: 'em', you: 'anh' } };
+function vi(text) {
+  const r = ROLES[settings?.role || 'anh'];
+  const out = text.replaceAll('{I}', r.I).replaceAll('{you}', r.you);
+  return text.startsWith('{') ? out[0].toUpperCase() + out.slice(1) : out;
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const allItems = () => LESSONS.flatMap(l => l.items.map((it, i) => ({ ...it, id: l.id + ':' + i, lesson: l })));
+const lessonItems = l => l.items.map((it, i) => ({ ...it, id: l.id + ':' + i, lesson: l }));
+const dueItems = () => allItems().filter(it => srs[it.id] && srs[it.id].due <= Date.now());
+const learned = l => lessonItems(l).filter(it => (srs[it.id]?.box || 0) >= 1).length;
+
+// Eén audio-element dat steeds hergebruikt wordt: iOS staat dan ook afspelen
+// toe dat niet direct na een tik komt (bijv. de volgende luistervraag).
+const audio = new Audio();
+audio.preservesPitch = true;
+function play(text, el) {
+  const t = vi(text);
+  const f = window.AUDIO?.[t]?.[settings?.voice || 'vrouw'];
+  audio.pause();
+  document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
+  if (el) el.classList.add('playing');
+  const stop = () => el && el.classList.remove('playing');
+  if (f) {
+    audio.src = 'audio/' + f;
+    audio.playbackRate = settings?.slow ? 0.75 : 1;
+    audio.defaultPlaybackRate = audio.playbackRate;
+    audio.onended = stop;
+    audio.play().catch(stop);
+  } else if ('speechSynthesis' in window) { // terugval: stem van de browser
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = settings?.slow ? 0.7 : 0.9; u.onend = stop;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+}
+
+function grade(item, result) { // result: 'bad' | 'ok' | 'good'
+  const s = srs[item.id] || { box: 0, due: 0 };
+  if (result === 'bad') { s.box = 0; s.due = Date.now(); }
+  else if (result === 'ok') { s.box = Math.max(1, s.box); s.due = Date.now() + DAY; }
+  else { s.box = Math.min(s.box + 1, INTERVALS.length - 1); s.due = Date.now() + INTERVALS[s.box] * DAY; }
+  srs[item.id] = s; save('vn.srs', srs);
+}
+
+// ---------- schermen ----------
+function home() {
+  const due = dueItems().length;
+  $app.innerHTML = `
+    <header>
+      <h1>Học tiếng Việt <small>Noord-Vietnamees · Hà Nội</small></h1>
+      <button class="icon-btn" onclick="setup()" title="Instellingen">⚙️</button>
+    </header>
+    <button class="card review ${due ? '' : 'empty'}" ${due ? 'onclick="flashcards(dueItems(), \'Herhalen\')"' : ''}>
+      <span class="big">${due}</span>
+      <span><b>${due ? 'Kaarten om te herhalen' : 'Niets te herhalen'}</b><br>
+      <span style="opacity:.85;font-size:14px">${due ? 'Tik om te beginnen' : 'Oefen een les, dan komen kaarten op het juiste moment terug'}</span></span>
+    </button>
+    <div class="grid">
+      ${LESSONS.map((l, i) => {
+        const n = learned(l), t = l.items.length;
+        return `<button class="card lesson" onclick="lesson(${i})">
+          <span class="emoji">${l.emoji}</span><span class="t">${esc(l.title)}</span>
+          <span class="muted" style="font-size:13px">${n}/${t} geoefend</span>
+          <span class="bar"><i style="width:${100 * n / t}%"></i></span></button>`;
+      }).join('')}
+    </div>`;
+}
+
+function lesson(i) {
+  const l = LESSONS[i];
+  $app.innerHTML = `
+    <button class="back" onclick="home()">← Lessen</button>
+    <header><h1>${l.emoji} ${esc(l.title)}</h1></header>
+    <div class="intro">${esc(l.intro)}</div>
+    <div class="items">
+      ${l.items.map((it, j) => `
+        <button class="card item" onclick="play(LESSONS[${i}].items[${j}].vi, this)">
+          <span class="play">▶</span>
+          <span><div class="vi">${esc(vi(it.vi))}</div><div class="nl">${esc(it.nl)}</div>
+          ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}</span>
+        </button>`).join('')}
+    </div>
+    <div class="actions"><div class="row">
+      <button class="btn primary" onclick="flashcards(lessonItems(LESSONS[${i}]), LESSONS[${i}].title, ${i})">🃏 Kaarten</button>
+      <button class="btn" onclick="quiz(${i})">✅ Quiz</button>
+      <button class="btn" onclick="quiz(${i}, true)">👂 Luisteren</button>
+    </div></div>`;
+  scrollTo(0, 0);
+}
+
+// Flashcards met herhaling op slimme momenten
+function flashcards(items, title, back) {
+  let deck = shuffle(items), total = deck.length, done = 0, shown = false;
+  let dir = settings.dir || 'vi';
+  const goBack = () => back != null ? lesson(back) : home();
+  function draw() {
+    if (!deck.length) return finish(`${total} kaarten geoefend`, '🎉', goBack);
+    const it = deck[0];
+    const front = dir === 'vi'
+      ? `<div class="vi">${esc(vi(it.vi))}</div><button class="playbig" id="pl">▶</button>`
+      : `<div class="nl"><b>${esc(it.nl)}</b></div>`;
+    const backSide = dir === 'vi'
+      ? `<div class="nl">${esc(it.nl)}</div>`
+      : `<div class="vi">${esc(vi(it.vi))}</div>`;
+    $app.innerHTML = `
+      <button class="back" id="bk">← Stoppen</button>
+      <div class="row" style="align-items:center;margin-bottom:12px">
+        <b>${esc(title)}</b>
+        <span style="flex:none" class="seg">
+          <button class="${dir === 'vi' ? 'on' : ''}" data-d="vi">VI → NL</button>
+          <button class="${dir === 'nl' ? 'on' : ''}" data-d="nl">NL → VI</button>
+        </span>
+      </div>
+      <div class="progress"><i style="width:${100 * done / total}%"></i></div>
+      <div class="card flash" id="flash">
+        ${front}
+        ${shown ? backSide + (it.note ? `<div class="note">${esc(it.note)}</div>` : '') : '<div class="hint">Tik om het antwoord te zien</div>'}
+      </div>
+      ${shown ? `<div class="row rate">
+        <button class="btn bad" data-r="bad">Nog niet</button>
+        <button class="btn ok" data-r="ok">Bijna</button>
+        <button class="btn good" data-r="good">Goed!</button></div>` : ''}`;
+    document.getElementById('bk').onclick = goBack;
+    document.getElementById('pl')?.addEventListener('click', e => { e.stopPropagation(); play(it.vi); });
+    $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dir = settings.dir = b.dataset.d; save('vn.settings', settings); shown = false; draw(); });
+    document.getElementById('flash').onclick = () => { if (!shown) { shown = true; draw(); if (dir === 'nl') play(it.vi); } };
+    $app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      grade(it, b.dataset.r); deck.shift(); shown = false;
+      if (b.dataset.r === 'bad') deck.splice(Math.min(3, deck.length), 0, it); else done++;
+      draw();
+    });
+    if (dir === 'vi' && !shown) play(it.vi);
+  }
+  draw();
+}
+
+// Meerkeuze-quiz; listen = alleen luistervragen
+function quiz(i, listen) {
+  const l = LESSONS[i];
+  const items = lessonItems(l);
+  const pool = items.length >= 4 ? items : allItems();
+  const qs = shuffle(items).slice(0, Math.min(10, items.length)).map(it => {
+    const type = listen ? 'listen' : shuffle(['vi', 'nl', 'listen'])[0];
+    const others = shuffle(pool.filter(o => o.id !== it.id && o.vi !== it.vi)).slice(0, 3);
+    return { it, type, opts: shuffle([it, ...others]) };
+  });
+  let n = 0, score = 0;
+  function draw() {
+    if (n >= qs.length) return finish(`${score} van de ${qs.length} goed`, score === qs.length ? '🏆' : score >= qs.length * .7 ? '🎉' : '💪', () => lesson(i));
+    const { it, type, opts } = qs[n];
+    const ask = { vi: 'Wat betekent', nl: 'Hoe zeg je in het Vietnamees', listen: 'Wat hoor je?' }[type];
+    const prompt = type === 'vi' ? esc(vi(it.vi)) : type === 'nl' ? esc(it.nl)
+      : `<button class="playbig" id="rep">▶</button>`;
+    const label = o => type === 'vi' ? esc(o.nl) : esc(vi(o.vi));
+    $app.innerHTML = `
+      <button class="back" onclick="lesson(${i})">← Stoppen</button>
+      <div class="progress"><i style="width:${100 * n / qs.length}%"></i></div>
+      <div class="card q"><div class="ask">${ask}</div><div class="prompt">${prompt}</div></div>
+      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${label(o)}</button>`).join('')}</div>`;
+    if (type === 'listen') { document.getElementById('rep').onclick = () => play(it.vi); play(it.vi); }
+    $app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const pick = opts[+b.dataset.k], ok = pick.id === it.id;
+      $app.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (opts[+x.dataset.k].id === it.id) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      if (ok) score++;
+      grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
+      if (type !== 'listen' || !ok) play(it.vi);
+      setTimeout(() => { n++; draw(); }, ok ? 1100 : 2200);
+    });
+  }
+  draw();
+}
+
+function finish(text, emoji, next) {
+  $app.innerHTML = `<div class="card done"><div class="big">${emoji}</div><h2>Giỏi lắm!</h2>
+    <p class="muted">Goed gedaan! ${esc(text)}.</p>
+    <button class="btn primary block" id="nx">Verder</button></div>`;
+  document.getElementById('nx').onclick = next;
+}
+
+function setup() {
+  const first = !settings;
+  const s = settings || { role: null, voice: 'vrouw', slow: false, dir: 'vi' };
+  const draw = () => {
+    $app.innerHTML = `
+      ${first ? '' : '<button class="back" id="bk">← Terug</button>'}
+      <header><h1>${first ? 'Welkom! 👋' : 'Instellingen'}</h1></header>
+      <div class="card">
+        <div class="setting">
+          <label>Hoe noem jij jezelf tegenover je vriendin?</label>
+          <div class="choice">
+            <button class="card ${s.role === 'anh' ? 'on' : ''}" data-role="anh"><b>anh</b> &nbsp;→ en zij is <b>em</b>
+              <p>De gebruikelijke keuze als jij de man bent of ouder bent dan zij.</p></button>
+            <button class="card ${s.role === 'em' ? 'on' : ''}" data-role="em"><b>em</b> &nbsp;→ en zij is <b>anh</b>
+              <p>Als jij de vrouw bent of jonger bent en je partner een man is.</p></button>
+          </div>
+          <p>Vietnamees heeft geen vast woord voor 'ik' en 'jij'. In zinnen als <i>Anh yêu em</i> (ik hou van jou) wordt dit automatisch ingevuld. Twijfel je? Vraag het je vriendin. Dat is meteen een leuk gesprek 😉</p>
+        </div>
+        <div class="setting">
+          <label>Stem</label>
+          <span class="seg"><button data-v="vrouw" class="${s.voice === 'vrouw' ? 'on' : ''}">Vrouw (Hoài My)</button><button data-v="man" class="${s.voice === 'man' ? 'on' : ''}">Man (Nam Minh)</button></span>
+        </div>
+        <div class="setting">
+          <label>Snelheid</label>
+          <span class="seg"><button data-s="0" class="${!s.slow ? 'on' : ''}">Normaal</button><button data-s="1" class="${s.slow ? 'on' : ''}">Langzaam</button></span>
+        </div>
+        <button class="btn primary block" id="ok" ${s.role ? '' : 'disabled'}>${first ? 'Beginnen' : 'Opslaan'}</button>
+        ${first ? '' : '<p class="center"><button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>'}
+      </div>`;
+    $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
+    $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
+    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s.slow = b.dataset.s === '1'; settings = { ...s }; play('Xin chào'); draw(); });
+    document.getElementById('ok').onclick = () => { settings = s; save('vn.settings', s); home(); };
+    document.getElementById('bk')?.addEventListener('click', home);
+    document.getElementById('reset')?.addEventListener('click', () => {
+      if (confirm('Weet je zeker dat je alle voortgang wilt wissen?')) { srs = {}; save('vn.srs', srs); home(); }
+    });
+  };
+  draw();
+}
+
+settings ? home() : setup();
+
+// Offline werken + automatisch bijwerken als er een nieuwe versie online staat
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+}
+</script>
+</body>
+</html>

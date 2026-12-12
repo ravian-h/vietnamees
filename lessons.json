@@ -1,0 +1,160 @@
+{
+  "_uitleg": "Bronbestand met alle lessen. {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je je vriendin aanspreekt. Na een wijziging: draai 'python build.py'.",
+  "lessons": [
+    {
+      "id": "tonen",
+      "title": "De 6 tonen",
+      "emoji": "🎵",
+      "intro": "Vietnamees heeft zes tonen. Hetzelfde lettergreepje 'ma' betekent iets totaal anders afhankelijk van de toon. Luister veel en doe het hardop na. In het Hanoi-dialect klinken alle zes tonen apart (in het zuiden vallen hỏi en ngã samen).",
+      "items": [
+        { "vi": "ma", "nl": "geest", "note": "ngang: vlak en middelhoog, geen teken" },
+        { "vi": "mà", "nl": "maar", "note": "huyền (`): laag en rustig dalend" },
+        { "vi": "má", "nl": "wang", "note": "sắc (´): hoog en stijgend" },
+        { "vi": "mả", "nl": "graf", "note": "hỏi (̉ ): dalend, in Hanoi laag en een beetje 'gevraagd'" },
+        { "vi": "mã", "nl": "code / paard (Chinees-Vietnamees)", "note": "ngã (~): stijgend met een knik/breuk in de stem" },
+        { "vi": "mạ", "nl": "rijstzaailing", "note": "nặng (.): laag, kort en abrupt afgekapt" }
+      ]
+    },
+    {
+      "id": "begroeten",
+      "title": "Begroeten & beleefd",
+      "emoji": "👋",
+      "intro": "In het Vietnamees zeg je meestal niet alleen 'hallo', maar groet je iemand mét het aanspreekwoord: 'Chào em', 'Chào anh'. 'Vâng' is het beleefde Noordelijke 'ja'.",
+      "items": [
+        { "vi": "Xin chào", "nl": "Hallo (neutraal, wat formeel)" },
+        { "vi": "Chào {you}", "nl": "Hoi (tegen je vriendin/vriend)" },
+        { "vi": "Tạm biệt", "nl": "Tot ziens" },
+        { "vi": "Hẹn gặp lại", "nl": "Tot de volgende keer" },
+        { "vi": "Cảm ơn", "nl": "Dank je" },
+        { "vi": "Cảm ơn {you} nhiều", "nl": "Heel erg bedankt" },
+        { "vi": "Không có gì", "nl": "Graag gedaan" },
+        { "vi": "Xin lỗi", "nl": "Sorry / pardon" },
+        { "vi": "Không sao", "nl": "Geeft niet" },
+        { "vi": "Vâng", "nl": "Ja (beleefd, Noordelijk)" },
+        { "vi": "Dạ", "nl": "Ja (heel beleefd, tegen ouderen)" },
+        { "vi": "Không", "nl": "Nee" }
+      ]
+    },
+    {
+      "id": "kennismaken",
+      "title": "Kennismaken",
+      "emoji": "🙂",
+      "intro": "Vietnamees gebruikt geen vaste woorden voor 'ik' en 'jij'. Je kiest een woord dat de relatie aangeeft. In een relatie is het meestal 'anh' (de man / oudere) en 'em' (de vrouw / jongere). Tegen vrienden van je leeftijd zeg je 'bạn'.",
+      "items": [
+        { "vi": "Tên {you} là gì?", "nl": "Hoe heet je?" },
+        { "vi": "Tên {I} là ...", "nl": "Mijn naam is ..." },
+        { "vi": "Rất vui được gặp bạn", "nl": "Leuk je te ontmoeten (tegen een vriend(in))" },
+        { "vi": "{I} là người Hà Lan", "nl": "Ik ben Nederlander" },
+        { "vi": "{I} đến từ Hà Lan", "nl": "Ik kom uit Nederland" },
+        { "vi": "{you} có khỏe không?", "nl": "Hoe gaat het met je?" },
+        { "vi": "{I} khỏe, cảm ơn {you}", "nl": "Goed, dank je" },
+        { "vi": "{I} đang học tiếng Việt", "nl": "Ik ben Vietnamees aan het leren" },
+        { "vi": "{I} nói được một chút tiếng Việt", "nl": "Ik spreek een beetje Vietnamees" },
+        { "vi": "{I} không hiểu", "nl": "Ik begrijp het niet" },
+        { "vi": "{you} nói chậm lại được không?", "nl": "Kun je langzamer praten?" }
+      ]
+    },
+    {
+      "id": "getallen",
+      "title": "Getallen 0–10",
+      "emoji": "🔢",
+      "intro": "Let op de tonen: 'năm' (5) en 'nằm' (liggen) verschillen alleen in toon. Goede tonenoefening!",
+      "items": [
+        { "vi": "không", "nl": "0" },
+        { "vi": "một", "nl": "1" },
+        { "vi": "hai", "nl": "2" },
+        { "vi": "ba", "nl": "3" },
+        { "vi": "bốn", "nl": "4" },
+        { "vi": "năm", "nl": "5" },
+        { "vi": "sáu", "nl": "6" },
+        { "vi": "bảy", "nl": "7" },
+        { "vi": "tám", "nl": "8" },
+        { "vi": "chín", "nl": "9" },
+        { "vi": "mười", "nl": "10" }
+      ]
+    },
+    {
+      "id": "eten",
+      "title": "Eten & drinken",
+      "emoji": "🍜",
+      "intro": "'Em ăn cơm chưa?' (Heb je al gegeten?) is in Vietnam een heel normale, zorgzame vraag. Het betekent eigenlijk: 'Ik denk aan je, gaat alles goed?'. 'Cơm' is rijst, maar ook 'maaltijd' in het algemeen.",
+      "items": [
+        { "vi": "ăn", "nl": "eten" },
+        { "vi": "uống", "nl": "drinken" },
+        { "vi": "cơm", "nl": "rijst / maaltijd" },
+        { "vi": "nước", "nl": "water" },
+        { "vi": "cà phê", "nl": "koffie" },
+        { "vi": "trà", "nl": "thee" },
+        { "vi": "phở", "nl": "phở (noedelsoep)" },
+        { "vi": "bún chả", "nl": "bún chả (Hanoi-gerecht: noedels met gegrild vlees)" },
+        { "vi": "Ngon quá!", "nl": "Heel lekker!" },
+        { "vi": "{I} đói rồi", "nl": "Ik heb honger" },
+        { "vi": "{I} no rồi", "nl": "Ik zit vol" },
+        { "vi": "{you} ăn cơm chưa?", "nl": "Heb je al gegeten?" },
+        { "vi": "{I} ăn rồi", "nl": "Ik heb al gegeten" },
+        { "vi": "{I} không ăn được cay", "nl": "Ik kan niet tegen pittig" }
+      ]
+    },
+    {
+      "id": "liefde",
+      "title": "Voor je vriendin",
+      "emoji": "❤️",
+      "intro": "'Yêu' is 'houden van' (romantisch). 'Thương' is warmer en zachter: liefhebben, om iemand geven, je zorgen maken om iemand. Veel Vietnamezen vinden 'thương' zelfs dieper. 'Nhé' aan het eind maakt een zin vriendelijk en zacht.",
+      "items": [
+        { "vi": "{I} yêu {you}", "nl": "Ik hou van jou" },
+        { "vi": "{I} cũng yêu {you}", "nl": "Ik hou ook van jou" },
+        { "vi": "{I} thương {you}", "nl": "Ik geef om je / ik hou van je (warm, teder)" },
+        { "vi": "{I} nhớ {you}", "nl": "Ik mis je" },
+        { "vi": "{you} dễ thương quá", "nl": "Je bent zo schattig" },
+        { "vi": "{you} đang làm gì đấy?", "nl": "Wat ben je aan het doen?" },
+        { "vi": "{you} ở đâu?", "nl": "Waar ben je?" },
+        { "vi": "{you} có mệt không?", "nl": "Ben je moe?" },
+        { "vi": "Đợi {I} một chút nhé", "nl": "Wacht even op me, oké?" },
+        { "vi": "{I} rất vui khi ở bên {you}", "nl": "Ik ben blij als ik bij jou ben" },
+        { "vi": "Hôn {I} đi", "nl": "Geef me een kusje" },
+        { "vi": "Chúc {you} ngủ ngon", "nl": "Slaap lekker" }
+      ]
+    },
+    {
+      "id": "familie",
+      "title": "Familie & haar ouders",
+      "emoji": "👨‍👩‍👧",
+      "intro": "Tegen de ouders van je vriendin noem je jezelf 'cháu' (kind/neefje). Zijn ze ouder dan jouw eigen ouders, dan spreek je ze aan met 'bác'. Zijn ze jonger, dan 'chú' (vader) en 'cô' (moeder). 'Hai bác' = jullie allebei. 'Ạ' aan het eind maakt een zin respectvol. Dat is heel belangrijk bij ouderen!",
+      "items": [
+        { "vi": "gia đình", "nl": "familie / gezin" },
+        { "vi": "bố", "nl": "vader (Noordelijk)" },
+        { "vi": "mẹ", "nl": "moeder" },
+        { "vi": "ông", "nl": "opa" },
+        { "vi": "bà", "nl": "oma" },
+        { "vi": "anh trai", "nl": "oudere broer" },
+        { "vi": "chị gái", "nl": "oudere zus" },
+        { "vi": "em trai", "nl": "jongere broer" },
+        { "vi": "em gái", "nl": "jongere zus" },
+        { "vi": "bạn gái", "nl": "vriendin (partner)" },
+        { "vi": "bạn trai", "nl": "vriend (partner)" },
+        { "vi": "Cháu chào hai bác ạ", "nl": "Goedendag (tegen haar beide ouders)" },
+        { "vi": "Bác có khỏe không ạ?", "nl": "Hoe gaat het met u?" },
+        { "vi": "Cháu cảm ơn bác ạ", "nl": "Dank u wel" },
+        { "vi": "Cháu mời hai bác ăn cơm ạ", "nl": "Eet smakelijk (beleefd: je nodigt de ouders uit om te beginnen)" }
+      ]
+    },
+    {
+      "id": "vragen",
+      "title": "Vragen & handig",
+      "emoji": "❓",
+      "intro": "Vraagwoorden staan in het Vietnamees vaak aan het eind van de zin: 'Cái này là gì?' = letterlijk 'Dit is wat?'.",
+      "items": [
+        { "vi": "gì", "nl": "wat" },
+        { "vi": "ai", "nl": "wie" },
+        { "vi": "ở đâu", "nl": "waar" },
+        { "vi": "khi nào", "nl": "wanneer" },
+        { "vi": "tại sao", "nl": "waarom" },
+        { "vi": "bao nhiêu", "nl": "hoeveel" },
+        { "vi": "Cái này là gì?", "nl": "Wat is dit?" },
+        { "vi": "Cái này bao nhiêu tiền?", "nl": "Hoeveel kost dit?" },
+        { "vi": "Nhà vệ sinh ở đâu?", "nl": "Waar is het toilet?" },
+        { "vi": "Cái này tiếng Việt gọi là gì?", "nl": "Hoe zeg je dit in het Vietnamees?" }
+      ]
+    }
+  ]
+}
