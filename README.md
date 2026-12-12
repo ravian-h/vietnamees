@@ -4,12 +4,14 @@
 Zet de online versie op je iPhone via Safari → Deel → "Zet op beginscherm". Daarna werkt hij ook offline.
 
 **Mappen**
-- `lessons.json`: alle lessen, woorden en zinnen (dit pas je aan)
-- `build.py`: maakt de audio met edge-tts, de iconen, `docs/data.js` en de offline-cache `docs/sw.js`
+- `lessons.json`: alle lessen, zinnen en grammaticatips (`tips`: komen vlak vóór zin `before`, met een mini-vraag `q`)
+- `words.json`: woordenboek met betekenis per woord en woordgroep (voor tikken op een woord en de regel 'woord voor woord')
+- `build.py`: deelt zinnen op in woorden, maakt de audio met ZeroTTS (ook per los woord), de iconen, `docs/data.js` en de offline-cache `docs/sw.js`
 - `docs/`: de app zelf, inclusief `audio/`. GitHub Pages publiceert deze map.
 
 **Woorden toevoegen**
-1. Voeg ze toe in `lessons.json`. `{I}` = jij (anh/em), `{you}` = je vriendin.
+1. Voeg ze toe in `lessons.json`. `{I}` = jij (anh/em), `{you}` = je vriendin. Nieuwe woorden ook in `words.json`:
+   build.py stopt en noemt ze als ze ontbreken.
 2. Draai `.venv-tts\Scripts\python.exe build.py`. Alleen nieuwe audio wordt gemaakt, lokaal met ZeroTTS
    (stemmen Bảo Trang, Hữu Đức, Quang Minh; MIT-licentie). Voor de toontrainer worden per toonwoord
    meerdere pogingen gemaakt en wordt de opname gekozen waarvan het toonlijntje het best bij de toon past.

@@ -43,6 +43,48 @@ def render(text: str, role: str) -> str:
     return out[:1].upper() + out[1:] if text.startswith("{") else out
 
 
+TONE_MARKS = {"̀": 1, "́": 2, "̉": 3, "̃": 4, "̣": 5}
+
+
+def tone_of(syllable: str) -> int:
+    """Toon van een lettergreep uit het toonteken (0 = ngang)."""
+    import unicodedata
+    for ch in unicodedata.normalize("NFD", syllable):
+        if ch in TONE_MARKS:
+            return TONE_MARKS[ch]
+    return 0
+
+
+SPECIAL = ("{I}", "{you}", "...", "…")
+
+
+def tokenize(text: str, lower: dict, missing: set) -> list:
+    """Deel een zin op in woorden en vaste woordgroepen uit het woordenboek.
+    Geeft [{w: zoals in de zin, k: sleutel in het woordenboek (of {I}/{you}), p: leestekens erna}]."""
+    import re
+    parts = re.findall(r"\{I\}|\{you\}|\.\.\.|…|[.,?!]|[^\s.,?!…]+", text)
+    toks, i = [], 0
+    while i < len(parts):
+        p = parts[i]
+        if p in ("{I}", "{you}"):
+            toks.append({"w": p, "k": p}); i += 1; continue
+        if p in ("...", "…"):
+            toks.append({"w": "...", "k": None}); i += 1; continue
+        if p in ".,?!":
+            if toks: toks[-1]["p"] = toks[-1].get("p", "") + p
+            i += 1; continue
+        for n in range(4, 0, -1):  # langste woordgroep eerst
+            seg = parts[i:i + n]
+            if len(seg) < n or any(s in SPECIAL or s in ".,?!" for s in seg):
+                continue
+            key = lower.get(" ".join(seg).lower())
+            if key:
+                toks.append({"w": " ".join(seg), "k": key}); i += n; break
+        else:
+            missing.add(p); toks.append({"w": p, "k": None}); i += 1
+    return toks
+
+
 def filename(voice: str, text: str) -> str:
     h = hashlib.sha1(f"zt|{voice}|{text}".encode("utf-8")).hexdigest()[:16]
     return f"{voice}-{h}.mp3"
@@ -144,19 +186,51 @@ def main():
     cache_path = ROOT / "pitch_cache.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
 
+    words = json.loads((ROOT / "words.json").read_text(encoding="utf-8"))["words"]
+    lower = {k.lower(): k for k in words}
+    missing = set()
+    for l in data["lessons"]:
+        for it in l["items"]:
+            it["tok"] = tokenize(it["vi"], lower, missing)
+    if missing:
+        raise SystemExit("Deze woorden staan nog niet in words.json: " + ", ".join(sorted(missing)))
+
     texts = {render(it["vi"], r) for l in data["lessons"] for it in l["items"] for r in ROLES}
-    texts |= {t for s in TONE_SETS.values() for t in s}
+    texts |= {render(ex[0], r) for l in data["lessons"] for tip in l.get("tips", []) for ex in tip.get("ex", []) for r in ROLES}
+    texts |= set(words)  # elk los woord krijgt eigen audio
+    tone_words = {t for s in TONE_SETS.values() for t in s}
+    texts |= tone_words
     texts = sorted(texts)
+
+    # referentietoonhoogte per stem uit wat er al gemeten is (voor de toonkeuze van losse woorden)
+    ref0 = {}
+    for vkey in VOICES:
+        vals = [f for k, tr in cache.items() if k.startswith(vkey + "-") and isinstance(tr, list) for f in tr if f]
+        ref0[vkey] = float(np.median(vals)) if vals else None
 
     todo = [(v, t) for v in VOICES for t in texts if not (AUDIO / filename(v, t)).exists() or filename(v, t) not in cache]
     print(f"{len(texts)} zinnen/woorden, {len(todo)} nieuwe audiobestanden te maken...")
     for n, (vkey, text) in enumerate(todo, 1):
         fn = filename(vkey, text)
         x, sr = synth(vkey, text)
+        tr = f0_track(x, sr)
+        # losse lettergreep: kies uit een paar opnames degene waarvan de toon klopt
+        if " " not in text and text not in tone_words and ref0[vkey]:
+            ti = tone_of(text)
+            sc, tries = tone_score(ti, tr, ref0[vkey]), 0
+            while not sc[1] and tries < 3:
+                tries += 1
+                x2, sr2 = synth(vkey, text)
+                tr2 = f0_track(x2, sr2)
+                sc2 = tone_score(ti, tr2, ref0[vkey])
+                if sc2[0] > sc[0]:
+                    x, sr, tr, sc = x2, sr2, tr2, sc2
         save_mp3(fn, x, sr)
-        cache[fn] = f0_track(x, sr)
+        cache[fn] = tr
         cache.setdefault("_checked", []).append(fn)
-        if n % 25 == 0: print(f"  {n}/{len(todo)}")
+        if n % 25 == 0:
+            print(f"  {n}/{len(todo)}", flush=True)
+            cache_path.write_text(json.dumps(cache), encoding="utf-8")  # tussentijds bewaren
     if todo:
         cache_path.write_text(json.dumps(cache), encoding="utf-8")
 
@@ -192,8 +266,8 @@ def main():
 
     # Toontrainer: per toonwoord de beste van meerdere pogingen houden
     tone_ok = cache.setdefault("_tone_ok", {})
-    for base, words in TONE_SETS.items():
-        for ti, word in enumerate(words):
+    for base, tset in TONE_SETS.items():
+        for ti, word in enumerate(tset):
             for vkey in VOICES:
                 fn = filename(vkey, word)
                 if fn in tone_ok:
@@ -232,6 +306,7 @@ def main():
             p.unlink()
 
     js = "window.LESSONS = " + json.dumps(data["lessons"], ensure_ascii=False, indent=1) + ";\n"
+    js += "window.WORDS = " + json.dumps(words, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.TONES = " + json.dumps({"names": TONE_NAMES, "sets": TONE_SETS}, ensure_ascii=False) + ";\n"
     js += "window.AUDIO = " + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (APP / "data.js").write_text(js, encoding="utf-8")
