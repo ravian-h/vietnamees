@@ -197,6 +197,30 @@
   .pb.done { background: var(--green-soft); border-color: #bfe0cb; color: var(--green); opacity: .55; }
   .pb.wrong { background: var(--red-soft); border-color: var(--red); animation: shake .3s; }
   @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .blks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .blk { border-radius: 10px; padding: 6px 10px 4px; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.15; color: var(--ink); }
+  .blk small { display: block; font-size: 11px; font-weight: 500; opacity: .7; }
+  .blk.mini { font-size: 12px; font-weight: 600; padding: 3px 8px; }
+  .s-wie { background: #d0ebff; } .s-tijd { background: #ffe0b8; } .s-doet { background: #d3f9d8; } .s-wat { background: #eedcfb; }
+  .s-hoe { background: #fff3bf; } .s-vraag { background: #ffd6d6; } .s-niet { background: #e9ecef; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 10px; }
+  .gicons { display: flex; gap: 3px; }
+  .gcat { font-size: 18px; margin: 22px 0 8px; }
+  .rule { display: block; padding: 0; margin-bottom: 10px; }
+  .rule summary { padding: 14px 16px; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+  .rule summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .2s; }
+  .rule[open] summary::after { transform: rotate(180deg); }
+  .rule summary::-webkit-details-marker { display: none; }
+  .rbody { padding: 0 16px 16px; }
+  .rbody p { margin-top: 0; }
+  .rbody .btn.block { margin-top: 10px; }
+  .gex { padding: 12px; margin-bottom: 8px; }
+  .gex .vi { font-size: 19px; font-weight: 700; }
+  .gnl { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 7px 13px; font-weight: 700; font-size: 16px; }
+  .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .sheet .blks { justify-content: flex-start; }
   .introsec { margin-top: 14px; }
   .learnlist { margin: 6px 0 0; padding-left: 20px; }
   .learnlist li { margin: 4px 0; }
@@ -350,6 +374,10 @@ function home() {
     <button class="card trainer-card" onclick="toneTrainer()">
       <span class="tc-icons">${T_ORDER.map((t, k) => toneIcon(t, k < tstate().level)).join('')}</span>
       <span><b>Toontrainer</b><br><span class="muted" style="font-size:14px">${tstate().level} van de 6 tonen · leer ze één voor één horen</span></span>
+    </button>
+    <button class="card trainer-card" onclick="grammarScreen()">
+      <span class="tc-icons gicons"><span class="blk s-wie mini">wie</span><span class="blk s-doet mini">doet</span><span class="blk s-wat mini">wat</span></span>
+      <span><b>Grammatica</b><br><span class="muted" style="font-size:14px">alle regels op een rij · oefen de patronen</span></span>
     </button>
     <div class="grid">
       ${LESSONS.map((l, i) => {
@@ -524,6 +552,7 @@ function lesson(i) {
       <button class="btn" onclick="flashcards(lessonItems(LESSONS[${i}]), LESSONS[${i}].title, ${i})">🃏 Kaarten</button>
       <button class="btn" onclick="quiz(${i})">✅ Quiz</button>
       <button class="btn" onclick="quiz(${i}, true)">👂 Luisteren</button>
+      <button class="btn" onclick="grammarScreen()">📘 Grammatica</button>
     </div>
     <div class="actions"><div class="row">
       <button class="btn primary" id="start">▶ ${done >= parts.length ? 'Deel ' + (next + 1) + ' herhalen' : 'Start deel ' + (next + 1) + ' van ' + parts.length}</button>
@@ -552,6 +581,8 @@ function startPart(i, p) {
     if (group.length === 2) flush();
   });
   flush();
+  // grammatica-patroon dat bij dit deel hoort: eerst verkennen, dan 3 vragen
+  lessonPatterns(l, items.map(itemIdx)).forEach(r => steps.push(patternExplore(r), ...patternQuiz(r, 3)));
   // tweede ronde: paartjes en een mix van andere oefeningen dan de eerste keer
   if (items.length >= 4) steps.push(pairsStep(items));
   shuffle(items).forEach(it => steps.push(exStep(it, mixType(it))));
@@ -573,8 +604,127 @@ function review() {
   const items = shuffle(dueItems()).slice(0, 12);
   const steps = items.map(it => exStep(it, mixType(it, true)));
   if (items.length >= 4) steps.splice(Math.min(4, steps.length), 0, pairsStep(items.slice(0, 5)));
+  // af en toe een grammatica-patroon dat je al tegenkwam
+  const pats = unlockedPatterns();
+  if (pats.length && steps.length >= 4) steps.splice(steps.length - 2, 0, ...patternQuiz(shuffle(pats)[0], 2));
   runSession(steps, home, stats => sessionDone(stats, ['Klaar', home], home));
 }
+
+// ---------- grammatica: overzicht, gekleurde vakjes en patronen ----------
+const SLOT = { wie: 'wie', tijd: 'wanneer', doet: 'doet', wat: 'wat', hoe: 'hoe', vraag: 'vraag', niet: 'niet' };
+function blocksHtml(tok, slots) {
+  const s = slots.split(' ');
+  return `<div class="blks">${tok.map((t, k) => `<button class="blk s-${s[k]}" data-bk="${k}">${esc(tokShow(t, k === 0))}${esc(t.p || '')}<small>${SLOT[s[k]] || ''}</small></button>`).join('')}</div>`;
+}
+function bindBlocks(root, tok) {
+  root.querySelectorAll('[data-bk]').forEach(b => b.onclick = e => { e.stopPropagation(); play(tileText(tok[+b.dataset.bk]), b); });
+}
+// alle regels: uit grammar.json en de tips uit de lessen, met de les erbij
+function allRules() {
+  const fromTips = LESSONS.flatMap(l => (l.tips || []).map(t => ({ ...t, from: l, ex: (t.ex || []).map(e => [e[0], e[1], '', null]) })));
+  const rs = [...GRAMMAR.rules.map(r => ({ ...r, from: LESSONS.find(l => l.id === r.lesson) })), ...fromTips];
+  return GRAMMAR.cats.map(c => ({ ...c, rules: rs.filter(r => r.cat === c.id) })).filter(c => c.rules.length);
+}
+const gexHtml = (ex, pre) => `<div class="exs">${ex.map((e, k) => `<div class="card gex" data-gx="${pre}-${k}">
+  ${e[2] ? blocksHtml(e[3], e[2]) : `<div class="vi">${esc(vi(e[0]))}</div>`}
+  <div class="gnl"><span class="muted">${esc(e[1])}</span><span class="pair small"><button class="playsm" data-gp="${pre}-${k}" aria-label="Afspelen">▶</button><button class="slowbtn" data-gs="${pre}-${k}" aria-label="Langzaam afspelen">🐢</button></span></div></div>`).join('')}</div>`;
+function bindGex(root, ex, pre) {
+  ex.forEach((e, k) => {
+    const card = root.querySelector(`[data-gx="${pre}-${k}"]`);
+    if (e[3]) bindBlocks(card, e[3]);
+    card.querySelector('[data-gp]').onclick = ev => play(e[0], ev.currentTarget);
+    card.querySelector('[data-gs]').onclick = ev => play(e[0], ev.currentTarget, voice(), undefined, true);
+  });
+}
+function grammarScreen(openId) {
+  const cats = allRules();
+  $app.innerHTML = `
+    <button class="back" onclick="home()">← Terug</button>
+    <header><h1>📘 Grammatica<small>Alle regels op een rij · tik op een regel</small></h1>${voiceBtn()}</header>
+    <div class="legend">${Object.entries(SLOT).filter(([k]) => k !== 'niet').map(([k, v]) => `<span class="blk s-${k} mini">${v}</span>`).join('')}</div>
+    ${cats.map((c, ci) => `<h2 class="gcat">${c.emoji} ${esc(c.title)}</h2>
+      ${c.rules.map((r, ri) => `<details class="card rule" data-r="${ci}-${ri}" ${r.id && r.id === openId ? 'open' : ''}>
+        <summary><span><b>${md(r.title)}</b>${r.from ? `<br><span class="muted" style="font-size:13px">${r.from.emoji} uit ${esc(r.from.title)}</span>` : ''}</span></summary>
+        <div class="rbody"><p>${md(r.text)}</p>${gexHtml(r.ex || [], `${ci}-${ri}`)}
+        ${r.pattern ? `<button class="btn primary block" data-pat="${r.id}">🔀 Oefen: ${esc(r.pattern.title)}</button>` : ''}</div></details>`).join('')}`).join('')}`;
+  cats.forEach((c, ci) => c.rules.forEach((r, ri) => bindGex($app.querySelector(`[data-r="${ci}-${ri}"]`), r.ex || [], `${ci}-${ri}`)));
+  $app.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => {
+    const r = GRAMMAR.rules.find(x => x.id === b.dataset.pat);
+    runSession([patternExplore(r), ...patternQuiz(r, 4)], () => grammarScreen(r.id), stats => sessionDone(stats, ['Terug naar grammatica', () => grammarScreen(r.id)], () => grammarScreen(r.id)));
+  });
+  bindVoice();
+  scrollTo(0, 0);
+}
+
+// Patroon verkennen: wissel één vakje en zie/hoor de zin veranderen
+function patternExplore(rule) {
+  const P = rule.pattern;
+  return { draw(st, done) {
+    st.innerHTML = `<div class="kicker">🔀 ${esc(P.title)}</div>
+      <p class="muted" style="margin:0 0 10px">${md(P.ask)}</p>
+      <div class="chips">${P.vars.map((v, k) => `<button class="chip" data-v="${k}">${esc(v.k)}</button>`).join('')}</div>
+      <div class="card q" id="pv"></div>
+      <p class="center muted" style="font-size:14px">Probeer er een paar. Tik op een vakje om het woord te horen.</p>
+      <div class="actions"><div class="row"><button class="btn primary" id="go">Nu jij →</button></div></div>`;
+    const pv = st.querySelector('#pv');
+    function show(k) {
+      const v = P.vars[k];
+      st.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.v === k));
+      pv.innerHTML = `${blocksHtml(v.tok, v.s)}<div class="prompt" style="font-size:19px;margin:12px 0 8px">${esc(v.nl)}</div>${playPair('pp', false)}`;
+      bindBlocks(pv, v.tok);
+      play(v.vi, bindPair(pv, 'pp', v.vi));
+    }
+    st.querySelectorAll('.chip').forEach(c => c.onclick = () => show(+c.dataset.v));
+    show(0);
+    st.querySelector('#go').onclick = () => done(null);
+  } };
+}
+// Patroon oefenen: wat betekent deze vorm, of welke vorm hoort bij deze betekenis?
+function patternQuiz(rule, n) {
+  const vars = rule.pattern.vars;
+  return shuffle(vars).slice(0, n).map((v, q) => ({ ex: true, draw(st, done) {
+    const mode = q % 2 ? 'make' : 'mean';
+    const opts = shuffle([v, ...shuffle(vars.filter(x => x !== v)).slice(0, 2)]);
+    let result = null, sel = null;
+    st.innerHTML = `<div class="kicker">🔀 ${mode === 'mean' ? 'Wat betekent dit?' : 'Hoe zeg je dit?'}</div>
+      <div class="card q">${mode === 'mean' ? blocksHtml(v.tok, v.s) + '<div style="margin-top:10px">' + playPair('rep', false) + '</div>' : `<div class="prompt" style="font-size:21px">${esc(v.nl)}</div>`}</div>
+      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${esc(mode === 'mean' ? o.nl : vi(o.vi))}</button>`).join('')}</div>
+      <div class="actions"><div class="row"><button class="btn primary" id="chk" disabled>Controleer</button></div></div>`;
+    if (mode === 'mean') { bindBlocks(st, v.tok); play(v.vi, bindPair(st, 'rep', v.vi)); }
+    const chk = st.querySelector('#chk');
+    st.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (result) return;
+      sel = +b.dataset.k;
+      st.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+      if (mode === 'make') play(opts[sel].vi, b);
+      chk.disabled = false;
+    });
+    chk.onclick = () => {
+      const ok = opts[sel] === v;
+      result = ok ? 'ok' : 'bad';
+      chime(ok);
+      st.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k] === v) x.classList.add('right'); });
+      if (!ok) st.querySelector(`.opt[data-k="${sel}"]`).classList.add('wrong');
+      chk.parentNode.parentNode.remove();
+      const sh = document.createElement('div');
+      sh.className = 'sheet ' + result;
+      sh.innerHTML = `<div class="in"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1">
+          <h3>${ok ? shuffle(['Goed zo!', 'Prima!', 'Klopt!', 'Giỏi quá!'])[0] : 'Juiste antwoord:'}</h3>
+          ${blocksHtml(v.tok, v.s)}<div class="muted" style="margin-top:6px">${esc(v.nl)}</div></div>
+          ${playPair('fp', false).replace('class="pair"', 'class="pair small"')}</div>
+        <div class="row"><button class="btn" id="why">📘 Regel</button><button class="btn primary" id="nx">Verder</button></div></div>`;
+      st.appendChild(sh);
+      bindBlocks(sh, v.tok);
+      const fp = bindPair(sh, 'fp', v.vi);
+      sh.querySelector('#why').onclick = () => showTip(rule);
+      sh.querySelector('#nx').onclick = () => done(result);
+      setTimeout(() => play(v.vi, fp), 380);
+    };
+  } }));
+}
+// patronen die bij een les horen (zodra je daar bent) en die je al tegenkwam
+const lessonPatterns = (l, idxs) => GRAMMAR.rules.filter(r => r.pattern && r.lesson === l.id && idxs.includes(r.before));
+const unlockedPatterns = () => GRAMMAR.rules.filter(r => r.pattern && partsDone(r.lesson) > 0);
 
 function sessionDone(stats, [label, next], back) {
   const pct = stats.first ? Math.round(100 * stats.right / stats.first) : 100;

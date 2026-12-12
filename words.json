@@ -421,6 +421,22 @@
     "gọi": {
       "g": "noemen",
       "n": "Noemen, roepen. Gọi là gì = noemen als wat?"
+    },
+    "đã": {
+      "g": "(verleden)",
+      "n": "Staat vóór het werkwoord: het is gebeurd. Đã ăn = heb gegeten / at."
+    },
+    "sẽ": {
+      "g": "(straks / zal)",
+      "n": "Staat vóór het werkwoord: het gaat gebeuren. Sẽ ăn = ga eten."
+    },
+    "vừa": {
+      "g": "(net)",
+      "n": "Staat vóór het werkwoord: het is net gebeurd. Vừa ăn = heb net gegeten."
+    },
+    "sắp": {
+      "g": "(zo meteen)",
+      "n": "Staat vóór het werkwoord: het gebeurt bijna. Sắp ăn = ga zo eten."
     }
   }
 }
