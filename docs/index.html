@@ -173,6 +173,18 @@
   .overlay > .card { max-width: 560px; width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .stats { display: flex; justify-content: center; gap: 22px; margin: 10px 0 18px; }
   .stats b { display: block; font-size: 26px; }
+  .pair { display: inline-flex; align-items: center; gap: 10px; }
+  .playbig, .playsm, .slowbtn { transition: transform .1s, background .15s, color .15s; }
+  .playbig:active, .playsm:active, .slowbtn:active { transform: scale(.92); }
+  .playbig.playing, .playsm.playing, .item.playing .play { background: var(--red); color: #fff; animation: pulse 1s ease-in-out infinite; }
+  .slowbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--red-soft); font-size: 20px; }
+  .slowbtn.playing { background: var(--red); animation: pulse 1s ease-in-out infinite; }
+  .playsm { width: 40px; height: 40px; border-radius: 50%; background: var(--red-soft); color: var(--red); font-size: 15px; }
+  .pair.small .slowbtn { width: 36px; height: 36px; font-size: 17px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(179,38,30,.15); } }
+  .vbtn { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
+  .opt.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .item .slowbtn { width: 36px; height: 36px; font-size: 16px; flex: none; }
   .levelup { background: var(--gold); color: #2b2420; border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 12px; text-align: center; }
 </style>
 </head>
@@ -234,16 +246,18 @@ const pitchOf = (t, v = voice()) => window.AUDIO?.[t]?.[v]?.p;
 // toe dat niet direct na een tik komt (bijv. de volgende luistervraag).
 const audio = new Audio();
 audio.preservesPitch = true;
-function play(text, el, v = voice(), slot) {
+let lastPlay = null;
+function play(text, el, v = voice(), slot, slow = false) {
   const t = vi(text);
   const entry = window.AUDIO?.[t]?.[v];
+  lastPlay = { text, el, slot };
   audio.pause();
   audio._done = null;
   document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
   if (el) el.classList.add('playing');
   const stop = () => el && el.classList.remove('playing');
   if (entry) {
-    const rate = settings?.slow ? 0.75 : 1;
+    const rate = slow ? 0.65 : 1;
     slot = slot || el?.querySelector('.pitch') || document.getElementById('pitch');
     if (slot) slot.innerHTML = pitchSvg(entry.p, 'draw', (entry.p.length * 0.02 / rate).toFixed(2));
     audio.src = 'audio/' + entry.f;
@@ -252,9 +266,49 @@ function play(text, el, v = voice(), slot) {
     audio.onended = () => { stop(); audio._done?.(); };
     audio.play().catch(stop);
   } else if ('speechSynthesis' in window) { // terugval: stem van de browser
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = settings?.slow ? 0.7 : 0.9; u.onend = stop;
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = slow ? 0.6 : 0.9; u.onend = stop;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
+}
+
+// ▶ en 🐢 naast elkaar. Gebruik: playPair('id') in de html, daarna bindPair(root, 'id', tekst)
+const playPair = (id, big = true) => `<span class="pair"><button class="${big ? 'playbig' : 'playsm'}" id="${id}" aria-label="Afspelen">▶</button><button class="slowbtn" id="${id}s" aria-label="Langzaam afspelen">🐢</button></span>`;
+function bindPair(root, id, text, slot) {
+  const b = root.querySelector('#' + id), s = root.querySelector('#' + id + 's');
+  b.onclick = e => { e.stopPropagation(); play(text, b, voice(), slot); };
+  s.onclick = e => { e.stopPropagation(); play(text, s, voice(), slot, true); };
+  return b;
+}
+
+// Stem wisselen tijdens het oefenen
+const voiceShort = () => VOICES[voice()].split(' (')[0];
+function nextVoice(btn) {
+  const keys = Object.keys(VOICES);
+  settings.voice = keys[(keys.indexOf(voice()) + 1) % keys.length];
+  save('vn.settings', settings);
+  if (btn) btn.textContent = '🗣 ' + voiceShort();
+  if (lastPlay) play(lastPlay.text, lastPlay.el, voice(), lastPlay.slot);
+}
+const voiceBtn = () => `<button class="vbtn" id="vsw" title="Andere stem">🗣 ${esc(voiceShort())}</button>`;
+const bindVoice = () => { const b = document.getElementById('vsw'); if (b) b.onclick = () => nextVoice(b); };
+
+// Geluidjes bij goed en fout (gemaakt met Web Audio, dus geen extra bestanden)
+let actx;
+function chime(ok) {
+  if (settings?.sounds === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume?.();
+    const notes = ok ? [[659, 0], [988, 0.11]] : [[330, 0], [247, 0.14]];
+    notes.forEach(([f, at]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + at;
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(ok ? 0.25 : 0.18, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (ok ? 0.32 : 0.28));
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.35);
+    });
+  } catch {}
 }
 
 function grade(item, result) { // result: 'bad' | 'ok' | 'good'
@@ -312,9 +366,13 @@ function wordInfo(t) {
     return { w, g: t.k === '{I}' ? 'ik' : 'jij', n: WORDS[w]?.n || '' };
   }
   const e = WORDS[t.k] || {};
-  return { w: t.k, g: e.g || '', n: e.n || '' };
+  // uitleg weglaten als die alleen de betekenis herhaalt
+  const n = (e.n || '').replace(/\.$/, '').toLowerCase() === (e.g || '').toLowerCase() ? '' : e.n || '';
+  return { w: t.k, g: e.g || '', n, l: e.l || '' };
 }
-const literal = it => realToks(it).map(t => esc(wordInfo(t).g)).join(' <span>·</span> ');
+// woord voor woord: vaste uitdrukkingen letterlijk (không có gì = niet · hebben · iets)
+const literal = it => realToks(it).map(t => { const i = wordInfo(t); return esc(i.l ? i.l.replaceAll(' · ', ' ') : i.g); }).join(' <span>·</span> ');
+const showLit = it => realToks(it).length >= 2 || realToks(it).some(t => wordInfo(t).l);
 // zin met aantikbare woorden; tik toont alleen dat woord in #wpop (binnen root)
 function sentHtml(it) {
   return (it.tok || []).map((t, k) => t.k
@@ -329,9 +387,12 @@ function bindWords(root, it) {
     b.classList.add('on');
     const info = wordInfo(it.tok[+b.dataset.k]);
     pop.hidden = false;
-    pop.innerHTML = `<div><div class="ww">${esc(info.w)}</div><div><b>${esc(info.g)}</b></div>
-      ${info.n ? `<div class="wn">${esc(info.n)}</div>` : ''}</div><div class="pitch"></div>`;
-    play(info.w, null, voice(), pop.querySelector('.pitch'));
+    pop.innerHTML = `<div style="flex:1"><div class="ww">${esc(info.w)}</div><div><b>${esc(info.g)}</b></div>
+      ${info.l ? `<div class="wn">letterlijk: ${esc(info.l)}</div>` : ''}
+      ${info.n ? `<div class="wn">${esc(info.n)}</div>` : ''}</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="pitch"></div>${playPair('wp', false).replace('class="pair"', 'class="pair small"')}</div>`;
+    const slot = pop.querySelector('.pitch');
+    play(info.w, bindPair(pop, 'wp', info.w, slot), voice(), slot);
   });
 }
 const itemIdx = it => +it.id.split(':')[1];
@@ -342,11 +403,10 @@ function showTip(tip) { // los venster, bijv. na een fout
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = `<div class="card tipcard"><div class="kicker">💡 Tip</div><h2>${md(tip.title)}</h2><p>${md(tip.text)}</p>
-    <div class="exs">${(tip.ex || []).map((e, k) => `<button class="card item" data-e="${k}"><span class="play">▶</span>
-      <span class="txt"><div class="vi">${esc(vi(e[0]))}</div><div class="nl">${esc(e[1])}</div></span><span class="pitch"></span></button>`).join('')}</div>
+    ${exList(tip)}
     <button class="btn primary block" id="ovx">Sluiten</button></div>`;
   document.body.appendChild(ov);
-  ov.querySelectorAll('[data-e]').forEach(b => b.onclick = () => play(tip.ex[+b.dataset.e][0], b));
+  bindExList(ov, tip);
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
   ov.querySelector('#ovx').onclick = () => ov.remove();
 }
@@ -366,19 +426,20 @@ function lesson(i) {
   const next = Math.min(done, parts.length - 1);
   $app.innerHTML = `
     <button class="back" onclick="home()">← Lessen</button>
-    <header><h1>${l.emoji} ${esc(l.title)}</h1></header>
+    <header><h1>${l.emoji} ${esc(l.title)}</h1>${voiceBtn()}</header>
     <div class="intro">${esc(l.intro)}</div>
     <div class="parts">${parts.map((p, k) => `<button class="card part ${k < done ? 'done' : ''} ${k === next ? 'on' : ''}" data-p="${k}">
       ${k < done ? '✓ ' : ''}Deel ${k + 1}</button>`).join('')}</div>
     <div class="items">
       ${l.items.map((it, j) => `
-        <button class="card item" data-j="${j}">
+        <div class="card item" data-j="${j}" role="button" tabindex="0">
           <span class="play">▶</span>
           <span class="txt"><div class="vi">${esc(vi(it.vi))}</div><div class="nl">${esc(it.nl)}</div>
-          ${realToks(it).length >= 2 ? `<div class="lit">${literal(it)}</div>` : ''}
+          ${showLit(it) ? `<div class="lit">${literal(it)}</div>` : ''}
           ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}</span>
           <span class="pitch"></span>
-        </button>`).join('')}
+          <button class="slowbtn" data-s="${j}" aria-label="Langzaam afspelen">🐢</button>
+        </div>`).join('')}
     </div>
     ${(l.tips || []).length ? `<details class="cheat"><summary>📒 Spiekbriefje: ${l.tips.length} ${l.tips.length > 1 ? 'tips' : 'tip'} uit deze les</summary>
       ${l.tips.map((t, k) => `<button class="card item" data-t="${k}" style="width:100%;margin-top:8px"><span class="txt"><b>💡 ${md(t.title)}</b></span></button>`).join('')}</details>` : ''}
@@ -391,6 +452,8 @@ function lesson(i) {
       <button class="btn primary" id="start">▶ ${done >= parts.length ? 'Deel ' + (next + 1) + ' herhalen' : 'Start deel ' + (next + 1) + ' van ' + parts.length}</button>
     </div></div>`;
   $app.querySelectorAll('[data-j]').forEach(b => b.onclick = () => play(l.items[+b.dataset.j].vi, b));
+  $app.querySelectorAll('.items [data-s]').forEach(b => b.onclick = e => { e.stopPropagation(); play(l.items[+b.dataset.s].vi, b, voice(), b.parentNode.querySelector('.pitch'), true); });
+  bindVoice();
   $app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => showTip(l.tips[+b.dataset.t]));
   $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => startPart(i, +b.dataset.p));
   document.getElementById('start').onclick = () => startPart(i, next);
@@ -448,8 +511,9 @@ function runSession(steps, quit, finished) {
     if (!queue.length) return finished(stats);
     const s = queue.shift();
     $app.innerHTML = `<div class="topbar"><button class="xbtn" id="quit" aria-label="Stoppen">✕</button>
-      <div class="progress"><i style="width:${100 * n / total}%"></i></div></div><div class="stage" id="stage"></div>`;
+      <div class="progress"><i style="width:${100 * n / total}%"></i></div>${voiceBtn()}</div><div class="stage" id="stage"></div>`;
     document.getElementById('quit').onclick = () => { audio.pause(); quit(); };
+    bindVoice();
     scrollTo(0, 0);
     s.draw(document.getElementById('stage'), res => {
       if (s.ex && !s.again) { stats.first++; if (res === 'ok') stats.right++; }
@@ -465,41 +529,62 @@ function introStep(it) {
     st.innerHTML = `<div class="kicker">Nieuw</div>
       <div class="card learn">
         <div class="sent">${sentHtml(it)}</div>
-        ${realToks(it).length >= 2 ? `<div class="lit">woord voor woord: ${literal(it)}</div>` : ''}
+        ${showLit(it) ? `<div class="lit">woord voor woord: ${literal(it)}</div>` : ''}
         <div class="nl">${esc(it.nl)}</div>
         ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
         <div id="pitch" class="pitch big"></div>
-        <button class="playbig" id="pl" aria-label="Afspelen">▶</button>
+        ${playPair('pl')}
         <div class="wpop" hidden></div>
         <div class="hint">Tik op een woord voor uitleg</div>
       </div>
       <div class="actions"><div class="row"><button class="btn primary" id="go">Verder</button></div></div>`;
     bindWords(st, it);
-    st.querySelector('#pl').onclick = () => play(it.vi);
+    const pl = bindPair(st, 'pl', it.vi);
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
-    play(it.vi);
+    play(it.vi, pl);
   } };
+}
+
+// Voorbeeldzinnen bij een tip: ▶ op de hele kaart, 🐢 apart
+const exList = tip => `<div class="exs">${(tip.ex || []).map((e, k) => `<div class="card item" data-e="${k}" role="button" tabindex="0"><span class="play">▶</span>
+  <span class="txt"><div class="vi">${esc(vi(e[0]))}</div><div class="nl">${esc(e[1])}</div></span><span class="pitch"></span>
+  <button class="slowbtn" data-es="${k}" aria-label="Langzaam afspelen">🐢</button></div>`).join('')}</div>`;
+function bindExList(root, tip) {
+  root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => play(tip.ex[+b.dataset.e][0], b));
+  root.querySelectorAll('[data-es]').forEach(b => b.onclick = e => { e.stopPropagation(); play(tip.ex[+b.dataset.es][0], b, voice(), b.parentNode.querySelector('.pitch'), true); });
 }
 
 function tipStep(tip) {
   return { draw(st, done) {
     const q = tip.q;
+    let sel = null, checked = false;
     st.innerHTML = `<div class="kicker">💡 Tip</div>
       <div class="card tipcard"><h2>${md(tip.title)}</h2><p>${md(tip.text)}</p>
-        <div class="exs">${(tip.ex || []).map((e, k) => `<button class="card item" data-e="${k}"><span class="play">▶</span>
-          <span class="txt"><div class="vi">${esc(vi(e[0]))}</div><div class="nl">${esc(e[1])}</div></span><span class="pitch"></span></button>`).join('')}</div>
+        ${exList(tip)}
         ${q ? `<div class="tq2"><b>${md(q.ask)}</b><div class="opts">${q.opts.map((o, k) => `<button class="card opt" data-o="${k}">${esc(vi(o))}</button>`).join('')}</div><div id="why"></div></div>` : ''}
       </div>
-      <div class="actions"><div class="row"><button class="btn primary" id="go" ${q ? 'disabled' : ''}>Verder</button></div></div>`;
-    st.querySelectorAll('[data-e]').forEach(b => b.onclick = () => play(tip.ex[+b.dataset.e][0], b));
+      <div class="actions"><div class="row"><button class="btn primary" id="go" ${q ? 'disabled' : ''}>${q ? 'Controleer' : 'Verder'}</button></div></div>`;
+    bindExList(st, tip);
+    const go = st.querySelector('#go');
     st.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
-      const ok = +b.dataset.o === q.ok;
-      st.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (+x.dataset.o === q.ok) x.classList.add('right'); });
-      if (!ok) b.classList.add('wrong');
-      st.querySelector('#why').innerHTML = `<div class="why ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Goed!' : 'Net niet.'}</b> ${md(q.why)}</div>`;
-      st.querySelector('#go').disabled = false;
+      if (checked) return;
+      sel = +b.dataset.o;
+      st.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('sel', x === b));
+      go.disabled = false;
     });
-    st.querySelector('#go').onclick = () => done(null);
+    go.onclick = () => {
+      if (q && !checked) {
+        checked = true;
+        const ok = sel === q.ok;
+        st.querySelectorAll('[data-o]').forEach(x => { x.classList.remove('sel'); if (+x.dataset.o === q.ok) x.classList.add('right'); });
+        if (!ok) st.querySelector(`[data-o="${sel}"]`).classList.add('wrong');
+        st.querySelector('#why').innerHTML = `<div class="why ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Goed!' : 'Net niet.'}</b> ${md(q.why)}</div>`;
+        chime(ok);
+        go.textContent = 'Verder';
+        return;
+      }
+      done(null);
+    };
   } };
 }
 
@@ -511,20 +596,25 @@ function exStep(it, type) {
     const again = this.again;
     function feedback(ok) {
       result = ok ? 'ok' : 'bad';
+      chime(ok);
       if (!again) grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
       const tip = !ok && tipFor(it);
       const sh = document.createElement('div');
       sh.className = 'sheet ' + (ok ? 'ok' : 'bad');
-      sh.innerHTML = `<div class="in"><h3>${ok ? shuffle(['Goed zo!', 'Prima!', 'Klopt!', 'Giỏi quá!'])[0] : 'Juiste antwoord:'}</h3>
-        <div class="sent">${sentHtml(it)}</div><div class="muted">${esc(it.nl)}</div>
+      sh.innerHTML = `<div class="in"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1">
+          <h3>${ok ? shuffle(['Goed zo!', 'Prima!', 'Klopt!', 'Giỏi quá!'])[0] : 'Juiste antwoord:'}</h3>
+          <div class="sent">${sentHtml(it)}</div><div class="muted">${esc(it.nl)}</div></div>
+          <span class="pair small">${playPair('fp', false).replace(/^<span class="pair">|<\/span>$/g, '')}</span></div>
         <div class="wpop" hidden></div>
         <div class="row">${tip ? '<button class="btn" id="why">💡 Waarom?</button>' : ''}<button class="btn primary" id="nx">Verder</button></div></div>`;
       st.appendChild(sh);
       bindWords(sh, it);
+      const fp = bindPair(sh, 'fp', it.vi);
       sh.querySelector('#why')?.addEventListener('click', () => showTip(tip));
       sh.querySelector('#nx').onclick = () => done(result);
-      play(it.vi);
+      setTimeout(() => { play(it.vi, fp); }, 380); // na het geluidje
     }
+    const checkBar = '<div class="actions"><div class="row"><button class="btn primary" id="chk" disabled>Controleer</button></div></div>';
     if (type === 'build' || type === 'hear') {
       const ans = realToks(it).map(tileText);
       const pool = [...new Set(lessonItems(it.lesson).flatMap(o => realToks(o).map(tileText)))]
@@ -534,16 +624,16 @@ function exStep(it, type) {
       if (realToks(it).some(t => t.k[0] === '{') && !ans.includes(other) && !extra.includes(other)) extra[0] = other;
       const tiles = shuffle([...ans, ...extra]);
       st.innerHTML = `<div class="kicker">${type === 'hear' ? 'Wat hoor je? Bouw de zin' : 'Bouw de zin'}</div>
-        <div class="card q">${type === 'hear'
-          ? '<button class="playbig" id="rep" aria-label="Nog een keer">▶</button>'
-          : `<div class="prompt" style="font-size:22px">${esc(it.nl)}</div>`}</div>
+        <div class="card q">${type === 'hear' ? playPair('rep') : `<div class="prompt" style="font-size:22px">${esc(it.nl)}</div>`}</div>
         <div class="answer" id="ans"></div>
         <div class="bank" id="bank">${tiles.map((t, k) => `<button class="tile" data-t="${k}">${esc(t)}</button>`).join('')}</div>
-        <div class="actions"><div class="row"><button class="btn primary" id="chk" disabled>Controleer</button></div></div>`;
+        ${checkBar}`;
       const A = st.querySelector('#ans'), B = st.querySelector('#bank'), chk = st.querySelector('#chk');
       st.querySelectorAll('.tile').forEach(b => b.onclick = () => {
         if (result) return;
-        (b.parentNode === B ? A : B).appendChild(b);
+        const toAnswer = b.parentNode === B;
+        (toAnswer ? A : B).appendChild(b);
+        if (toAnswer) play(b.textContent, b); // woord uitspreken
         chk.disabled = !A.children.length;
       });
       chk.onclick = () => {
@@ -551,28 +641,36 @@ function exStep(it, type) {
         chk.parentNode.parentNode.remove();
         feedback(got === ans.join(' ').toLowerCase());
       };
-      if (type === 'hear') { st.querySelector('#rep').onclick = () => play(it.vi); play(it.vi); }
+      if (type === 'hear') play(it.vi, bindPair(st, 'rep', it.vi));
       return;
     }
-    // meerkeuze
+    // meerkeuze: eerst kiezen (mag je nog wisselen), dan controleren
     const pool = lessonItems(it.lesson).length >= 4 ? lessonItems(it.lesson) : allItems();
     const others = shuffle(pool.filter(o => o.id !== it.id && vi(o.vi) !== vi(it.vi) && o.nl !== it.nl)).slice(0, 3);
     const opts = shuffle([it, ...others]);
     const ask = { vi: 'Wat betekent dit?', nl: 'Hoe zeg je dit in het Vietnamees?', listen: 'Wat hoor je?' }[type];
-    const prompt = type === 'vi' ? `<div class="prompt">${esc(vi(it.vi))}</div><button class="playbig" id="rep" style="margin-top:8px" aria-label="Afspelen">▶</button>`
+    const prompt = type === 'vi' ? `<div class="prompt" style="margin-bottom:10px">${esc(vi(it.vi))}</div>${playPair('rep')}`
       : type === 'nl' ? `<div class="prompt" style="font-size:22px">${esc(it.nl)}</div>`
-      : '<button class="playbig" id="rep" aria-label="Nog een keer">▶</button>';
+      : playPair('rep');
     st.innerHTML = `<div class="kicker">${ask}</div><div class="card q">${prompt}</div>
-      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${esc(type === 'vi' ? o.nl : vi(o.vi))}</button>`).join('')}</div>`;
-    st.querySelector('#rep')?.addEventListener('click', () => play(it.vi));
-    if (type !== 'nl') play(it.vi);
+      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${esc(type === 'vi' ? o.nl : vi(o.vi))}</button>`).join('')}</div>
+      ${checkBar}`;
+    const chk = st.querySelector('#chk');
+    let sel = null;
+    if (type !== 'nl') play(it.vi, bindPair(st, 'rep', it.vi));
     st.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (result) return;
-      const ok = opts[+b.dataset.k].id === it.id;
-      st.querySelectorAll('.opt').forEach(x => { if (opts[+x.dataset.k].id === it.id) x.classList.add('right'); });
-      if (!ok) b.classList.add('wrong');
-      feedback(ok);
+      sel = +b.dataset.k;
+      st.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+      chk.disabled = false;
     });
+    chk.onclick = () => {
+      const ok = opts[sel].id === it.id;
+      st.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k].id === it.id) x.classList.add('right'); });
+      if (!ok) st.querySelector(`.opt[data-k="${sel}"]`).classList.add('wrong');
+      chk.parentNode.parentNode.remove();
+      feedback(ok);
+    };
   } };
 }
 
@@ -585,7 +683,7 @@ function flashcards(items, title, back) {
     if (!deck.length) return finish(`${total} kaarten geoefend`, '🎉', goBack);
     const it = deck[0];
     const front = dir === 'vi'
-      ? `<div class="vi">${esc(vi(it.vi))}</div><div id="pitch" class="pitch big"></div><button class="playbig" id="pl">▶</button>`
+      ? `<div class="vi">${esc(vi(it.vi))}</div><div id="pitch" class="pitch big"></div><div onclick="event.stopPropagation()">${playPair('pl')}</div>`
       : `<div class="nl"><b>${esc(it.nl)}</b></div>`;
     const backSide = dir === 'vi'
       ? `<div class="nl">${esc(it.nl)}</div>`
@@ -609,7 +707,7 @@ function flashcards(items, title, back) {
         <button class="btn ok" data-r="ok">Bijna</button>
         <button class="btn good" data-r="good">Goed!</button></div>` : ''}`;
     document.getElementById('bk').onclick = goBack;
-    document.getElementById('pl')?.addEventListener('click', e => { e.stopPropagation(); play(it.vi); });
+    if (document.getElementById('pl')) bindPair($app, 'pl', it.vi);
     $app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { dir = settings.dir = b.dataset.d; save('vn.settings', settings); shown = false; draw(); });
     document.getElementById('flash').onclick = () => { if (!shown) { shown = true; draw(); if (dir === 'nl') play(it.vi); } };
     $app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
@@ -780,30 +878,30 @@ function setup() {
       <header><h1>${first ? 'Welkom! 👋' : 'Instellingen'}</h1></header>
       <div class="card">
         <div class="setting">
-          <label>Hoe noem jij jezelf tegenover je vriendin?</label>
+          <label>Hoe wil je jezelf noemen?</label>
           <div class="choice">
-            <button class="card ${s.role === 'anh' ? 'on' : ''}" data-role="anh"><b>anh</b> &nbsp;→ en zij is <b>em</b>
-              <p>De gebruikelijke keuze als jij de man bent of ouder bent dan zij.</p></button>
-            <button class="card ${s.role === 'em' ? 'on' : ''}" data-role="em"><b>em</b> &nbsp;→ en zij is <b>anh</b>
-              <p>Als jij de vrouw bent of jonger bent en je partner een man is.</p></button>
+            <button class="card ${s.role === 'anh' ? 'on' : ''}" data-role="anh"><b>anh</b> &nbsp;→ de ander is <b>em</b>
+              <p>Als je een man bent, of ouder dan degene met wie je praat.</p></button>
+            <button class="card ${s.role === 'em' ? 'on' : ''}" data-role="em"><b>em</b> &nbsp;→ de ander is <b>anh</b>
+              <p>Als je een vrouw bent, of jonger dan degene met wie je praat.</p></button>
           </div>
-          <p>Vietnamees heeft geen vast woord voor 'ik' en 'jij'. In zinnen als <i>Anh yêu em</i> (ik hou van jou) wordt dit automatisch ingevuld.</p>
+          <p>Vietnamees heeft geen vast woord voor 'ik' en 'jij'. In zinnen als <i>Anh yêu em</i> (ik hou van jou) vult de app dit voor je in. Je kunt het later altijd veranderen.</p>
         </div>
         <div class="setting">
           <label>Stem</label>
           <span class="seg wrap">${Object.entries(VOICES).map(([k, l]) => `<button data-v="${k}" class="${(VOICES[s.voice] ? s.voice : 'vrouw') === k ? 'on' : ''}">${l}</button>`).join('')}</span>
-          <p>De toontrainer gebruikt alle drie de stemmen door elkaar. Zo leer je de toon herkennen, niet alleen die ene stem.</p>
+          <p>Tijdens het oefenen wissel je altijd van stem met 🗣 bovenin, en met 🐢 hoor je alles langzaam.</p>
         </div>
-        <div class="setting">
-          <label>Snelheid</label>
-          <span class="seg"><button data-s="0" class="${!s.slow ? 'on' : ''}">Normaal</button><button data-s="1" class="${s.slow ? 'on' : ''}">Langzaam</button></span>
-        </div>
+        ${first ? '' : `<div class="setting">
+          <label>Geluidjes bij goed en fout</label>
+          <span class="seg"><button data-s="1" class="${s.sounds !== false ? 'on' : ''}">Aan</button><button data-s="0" class="${s.sounds === false ? 'on' : ''}">Uit</button></span>
+        </div>`}
         <button class="btn primary block" id="ok" ${s.role ? '' : 'disabled'}>${first ? 'Beginnen' : 'Opslaan'}</button>
         ${first ? '' : '<p class="center"><button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>'}
       </div>`;
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
-    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s.slow = b.dataset.s === '1'; settings = { ...s }; play('Xin chào'); draw(); });
+    $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s.sounds = b.dataset.s === '1'; settings = { ...s }; chime(true); draw(); });
     document.getElementById('ok').onclick = () => { settings = s; save('vn.settings', s); home(); };
     document.getElementById('bk')?.addEventListener('click', home);
     document.getElementById('reset')?.addEventListener('click', () => {
