@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Bronbestand met alle lessen. {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je je vriendin aanspreekt. Na een wijziging: draai 'python build.py'.",
+  "_uitleg": "Bronbestand met alle lessen. {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander (je partner) aanspreekt. Na een wijziging: draai 'python build.py'.",
   "lessons": [
     {
       "id": "tonen",
@@ -22,14 +22,14 @@
       "intro": "In het Vietnamees zeg je meestal niet alleen 'hallo', maar groet je iemand mét het aanspreekwoord: 'Chào em', 'Chào anh'. 'Vâng' is het beleefde Noordelijke 'ja'.",
       "tips": [
         { "before": 1, "items": [1, 5], "title": "Ik en jij hangen af van wie ouder is",
-          "text": "Vietnamees heeft geen vast woord voor ik en jij. Je kiest een familiewoord. In een relatie is de man (of oudere) **anh** en de vrouw (of jongere) **em**. Dat woord gebruik je voor jezelf én voor de ander. Jij bent **{I}** en zij is **{you}**, dus: {I} = ik, {you} = jij.",
-          "ex": [["Chào {you}", "Hoi (tegen haar)"], ["{I} yêu {you}", "Ik hou van jou"]],
-          "q": { "ask": "Hoe zeg je 'hoi' tegen haar?", "opts": ["Chào {you}", "Chào {I}"], "ok": 0,
-                 "why": "Je groet met háár woord erachter: Chào {you}. Met Chào {I} zou je jezelf groeten." } }
+          "text": "Vietnamees heeft geen vast woord voor ik en jij. Je kiest een familiewoord. In een relatie is de man (of oudere) **anh** en de vrouw (of jongere) **em**. Dat woord gebruik je voor jezelf én voor de ander. Jij bent **{I}** en de ander is **{you}**, dus: {I} = ik, {you} = jij.",
+          "ex": [["Chào {you}", "Hoi (tegen je partner)"], ["{I} yêu {you}", "Ik hou van jou"]],
+          "q": { "ask": "Hoe zeg je 'hoi' tegen je partner?", "opts": ["Chào {you}", "Chào {I}"], "ok": 0,
+                 "why": "Je groet met het woord van de ánder erachter: Chào {you}. Met Chào {I} zou je jezelf groeten." } }
       ],
       "items": [
         { "vi": "Xin chào", "nl": "Hallo (neutraal, wat formeel)" },
-        { "vi": "Chào {you}", "nl": "Hoi (tegen je vriendin/vriend)" },
+        { "vi": "Chào {you}", "nl": "Hoi (tegen je partner)" },
         { "vi": "Tạm biệt", "nl": "Tot ziens" },
         { "vi": "Hẹn gặp lại", "nl": "Tot de volgende keer" },
         { "vi": "Cảm ơn", "nl": "Dank je" },
@@ -106,7 +106,7 @@
         { "before": 9, "items": [9, 10, 11, 12], "title": "Al en nog niet: rồi en chưa",
           "text": "Werkwoorden veranderen nooit. Tijd geef je aan met losse woordjes. **Rồi** achteraan = al, het is gebeurd: {I} ăn rồi = ik heb al gegeten. **Chưa** = nog niet. Aan het eind van een vraag betekent chưa: al? {you} ăn cơm chưa? = heb je al gegeten?",
           "ex": [["{I} ăn rồi", "Ik heb al gegeten"], ["{you} ăn cơm chưa?", "Heb je al gegeten?"]],
-          "q": { "ask": "Zij vraagt: {I} ăn cơm chưa? Je hebt al gegeten. Wat zeg je?", "opts": ["{I} ăn rồi", "{I} chưa ăn"], "ok": 0,
+          "q": { "ask": "Je partner vraagt: {I} ăn cơm chưa? Je hebt al gegeten. Wat zeg je?", "opts": ["{I} ăn rồi", "{I} chưa ăn"], "ok": 0,
                  "why": "Rồi = al gebeurd. {I} chưa ăn betekent: ik heb nog niet gegeten." } }
       ],
       "items": [
@@ -128,7 +128,7 @@
     },
     {
       "id": "liefde",
-      "title": "Voor je vriendin",
+      "title": "Liefde & relatie",
       "emoji": "❤️",
       "intro": "'Yêu' is 'houden van' (romantisch). 'Thương' is warmer en zachter: liefhebben, om iemand geven, je zorgen maken om iemand. Veel Vietnamezen vinden 'thương' zelfs dieper. 'Nhé' aan het eind maakt een zin vriendelijk en zacht.",
       "tips": [
@@ -163,20 +163,20 @@
     },
     {
       "id": "familie",
-      "title": "Familie & haar ouders",
+      "title": "Familie & schoonouders",
       "emoji": "👨‍👩‍👧",
-      "intro": "Tegen de ouders van je vriendin noem je jezelf 'cháu' (kind/neefje). Zijn ze ouder dan jouw eigen ouders, dan spreek je ze aan met 'bác'. Zijn ze jonger, dan 'chú' (vader) en 'cô' (moeder). 'Hai bác' = jullie allebei. 'Ạ' aan het eind maakt een zin respectvol. Dat is heel belangrijk bij ouderen!",
+      "intro": "Tegen de ouders van je partner noem je jezelf 'cháu' (kind/neefje). Zijn ze ouder dan jouw eigen ouders, dan spreek je ze aan met 'bác'. Zijn ze jonger, dan 'chú' (vader) en 'cô' (moeder). 'Hai bác' = jullie allebei. 'Ạ' aan het eind maakt een zin respectvol. Dat is heel belangrijk bij ouderen!",
       "tips": [
         { "before": 5, "items": [5, 6, 7, 8, 9, 10], "title": "Het beschrijvende woord komt achteraan",
           "text": "In het Vietnamees komt eerst het ding, daarna wat het beschrijft. **Em gái** = jonger broertje-of-zusje + meisje = jongere zus. **Bạn gái** = vriend + meisje = vriendin. Zo ook: người Hà Lan = persoon Nederland = Nederlander.",
           "ex": [["em gái", "jongere zus"], ["bạn gái", "vriendin (partner)"]],
           "q": { "ask": "Gái = meisje, trai = jongen. Hoe zeg je 'vriend (partner)'?", "opts": ["bạn trai", "trai bạn", "bạn gái"], "ok": 0,
                  "why": "Eerst bạn (vriend), dan trai (jongen): bạn trai." } },
-        { "before": 11, "items": [11, 12, 13, 14], "title": "Respect voor haar ouders: cháu, bác en ạ",
-          "text": "Tegen haar ouders ben jij **cháu** (kind, neefje) en zijn zij **bác** (oom/tante, ouder dan je eigen ouders). **Hai bác** = u allebei. Zet **ạ** aan het eind van je zin: dat maakt hem respectvol. Zonder ạ klinkt het tegen ouderen bot.",
-          "ex": [["Cháu chào hai bác ạ", "Goedendag (tegen haar beide ouders)"]],
-          "q": { "ask": "Je komt binnen bij haar ouders. Wat zeg je?", "opts": ["Cháu chào hai bác ạ", "Chào {you}", "Xin chào"], "ok": 0,
-                 "why": "Cháu (ik) chào (groet) hai bác (u twee) ạ (respect). Chào {you} is voor haar, en Xin chào is te afstandelijk." } }
+        { "before": 11, "items": [11, 12, 13, 14], "title": "Respect voor ouderen: cháu, bác en ạ",
+          "text": "Tegen de ouders van je partner ben jij **cháu** (kind, neefje) en zijn zij **bác** (oom/tante, ouder dan je eigen ouders). **Hai bác** = u allebei. Zet **ạ** aan het eind van je zin: dat maakt hem respectvol. Zonder ạ klinkt het tegen ouderen bot.",
+          "ex": [["Cháu chào hai bác ạ", "Goedendag (tegen de ouders van je partner)"]],
+          "q": { "ask": "Je komt binnen bij de ouders van je partner. Wat zeg je?", "opts": ["Cháu chào hai bác ạ", "Chào {you}", "Xin chào"], "ok": 0,
+                 "why": "Cháu (ik) chào (groet) hai bác (u twee) ạ (respect). Chào {you} is voor je partner, en Xin chào is te afstandelijk." } }
       ],
       "items": [
         { "vi": "gia đình", "nl": "familie / gezin" },
@@ -190,7 +190,7 @@
         { "vi": "em gái", "nl": "jongere zus" },
         { "vi": "bạn gái", "nl": "vriendin (partner)" },
         { "vi": "bạn trai", "nl": "vriend (partner)" },
-        { "vi": "Cháu chào hai bác ạ", "nl": "Goedendag (tegen haar beide ouders)" },
+        { "vi": "Cháu chào hai bác ạ", "nl": "Goedendag (tegen de ouders van je partner)" },
         { "vi": "Bác có khỏe không ạ?", "nl": "Hoe gaat het met u?" },
         { "vi": "Cháu cảm ơn bác ạ", "nl": "Dank u wel" },
         { "vi": "Cháu mời hai bác ăn cơm ạ", "nl": "Eet smakelijk (beleefd: je nodigt de ouders uit om te beginnen)" }

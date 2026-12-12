@@ -10,7 +10,7 @@ Zet de online versie op je iPhone via Safari → Deel → "Zet op beginscherm". 
 - `docs/`: de app zelf, inclusief `audio/`. GitHub Pages publiceert deze map.
 
 **Woorden toevoegen**
-1. Voeg ze toe in `lessons.json`. `{I}` = jij (anh/em), `{you}` = je vriendin. Nieuwe woorden ook in `words.json`:
+1. Voeg ze toe in `lessons.json`. `{I}` = jij (anh/em), `{you}` = de ander (je partner). Nieuwe woorden ook in `words.json`:
    build.py stopt en noemt ze als ze ontbreken.
 2. Draai `.venv-tts\Scripts\python.exe build.py`. Alleen nieuwe audio wordt gemaakt, lokaal met ZeroTTS
    (stemmen Bảo Trang, Hữu Đức, Quang Minh; MIT-licentie). Voor de toontrainer worden per toonwoord
