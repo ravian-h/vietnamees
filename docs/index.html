@@ -185,6 +185,18 @@
   .vbtn { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; white-space: nowrap; }
   .opt.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .item .slowbtn { width: 36px; height: 36px; font-size: 16px; flex: none; }
+  .gap { display: inline-block; min-width: 56px; border-bottom: 3px dashed var(--red); color: var(--red); text-align: center; }
+  .tile.sel, .topt.sel, .pb.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .tile.right { background: var(--green-soft); border-color: var(--green); }
+  .tile.wrong { background: var(--red-soft); border-color: var(--red); }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pairs .col { display: flex; flex-direction: column; gap: 10px; }
+  .pb { min-height: 58px; padding: 10px 12px; font-size: 16px; text-align: center; transition: background .2s, opacity .3s; }
+  .pb.vi { font-size: 18px; font-weight: 700; }
+  .pb.snd { font-size: 22px; }
+  .pb.done { background: var(--green-soft); border-color: #bfe0cb; color: var(--green); opacity: .55; }
+  .pb.wrong { background: var(--red-soft); border-color: var(--red); animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
   .introsec { margin-top: 14px; }
   .learnlist { margin: 6px 0 0; padding-left: 20px; }
   .learnlist li { margin: 4px 0; }
@@ -401,6 +413,68 @@ function bindWords(root, it) {
 const itemIdx = it => +it.id.split(':')[1];
 const tipFor = it => (it.lesson.tips || []).find(t => t.items?.includes(itemIdx(it)));
 const multi = it => realToks(it).length >= 2 && !(it.tok || []).some(t => !t.k);
+// toon van een lettergreep uit het toonteken (0 ngang, 1 huyền, 2 sắc, 3 hỏi, 4 ngã, 5 nặng)
+const TONE_MARK = { '̀': 1, '́': 2, '̉': 3, '̃': 4, '̣': 5 };
+const toneOfSyl = s => { for (const c of s.normalize('NFD')) if (TONE_MARK[c]) return TONE_MARK[c]; return 0; };
+// los woord met minstens één opname waarvan de toon gecontroleerd klopt
+const toneOk = it => !/\s/.test(vi(it.vi).trim()) && Object.values(AUDIO[vi(it.vi)] || {}).some(e => e.ok);
+
+// Paartjes zoeken: woord ↔ betekenis, of klank ↔ woord
+function pairsStep(items) {
+  return { ex: true, draw(st, done) {
+    const again = this.again;
+    const seenVi = new Set(), seenNl = new Set();
+    const set = shuffle(items).filter(it => !seenVi.has(vi(it.vi)) && !seenNl.has(it.nl) && seenVi.add(vi(it.vi)) && seenNl.add(it.nl)).slice(0, 5);
+    const mode = shuffle(['mean', 'sound'])[0];
+    const L = shuffle(set), R = shuffle(set);
+    st.innerHTML = `<div class="kicker">${mode === 'mean' ? 'Zoek de paren' : 'Wat hoor je? Zoek de paren'}</div>
+      <p class="muted" style="margin:0 0 12px;font-size:14px">${mode === 'mean' ? 'Tik links een Vietnamees woord en rechts de betekenis.' : 'Tik links op een geluid en rechts op het woord dat je hoort.'}</p>
+      <div class="pairs">
+        <div class="col">${L.map((it, k) => `<button class="card pb ${mode === 'mean' ? 'vi' : 'snd'}" data-l="${k}">${mode === 'mean' ? esc(vi(it.vi)) : '🔊'}</button>`).join('')}</div>
+        <div class="col">${R.map((it, k) => `<button class="card pb ${mode === 'sound' ? 'vi' : ''}" data-r="${k}">${esc(mode === 'mean' ? it.nl : vi(it.vi))}</button>`).join('')}</div>
+      </div>`;
+    let sl = null, sr = null, matched = 0, mistakes = 0;
+    const missed = new Set();
+    const btnL = k => st.querySelector(`[data-l="${k}"]`), btnR = k => st.querySelector(`[data-r="${k}"]`);
+    function tryMatch() {
+      if (sl == null || sr == null) return;
+      const a = L[sl], b = R[sr], bl = btnL(sl), br = btnR(sr);
+      sl = sr = null;
+      st.querySelectorAll('.pb.sel').forEach(x => x.classList.remove('sel'));
+      if (a.id === b.id) {
+        [bl, br].forEach(x => { x.classList.add('done'); x.disabled = true; });
+        if (++matched === set.length) finish();
+      } else {
+        missed.add(a.id); missed.add(b.id); mistakes++;
+        chime(false);
+        [bl, br].forEach(x => { x.classList.add('wrong'); setTimeout(() => x.classList.remove('wrong'), 450); });
+      }
+    }
+    st.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+      sl = +b.dataset.l;
+      st.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('sel', x === b));
+      play(L[sl].vi, b);
+      tryMatch();
+    });
+    st.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      sr = +b.dataset.r;
+      st.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('sel', x === b));
+      tryMatch();
+    });
+    function finish() {
+      const ok = missed.size === 0;
+      chime(true);
+      if (!again) set.forEach(it => grade(it, missed.has(it.id) ? 'bad' : ((srs[it.id]?.box || 0) ? 'good' : 'ok')));
+      const sh = document.createElement('div');
+      sh.className = 'sheet ' + (ok ? 'ok' : 'bad');
+      sh.innerHTML = `<div class="in"><h3>${ok ? 'Alle paren in één keer goed!' : 'Alle paren gevonden'}</h3>
+        <div class="muted">${ok ? 'Mooi zo.' : `${mistakes} keer mis. Deze paren komen straks nog een keer terug.`}</div>
+        <div class="row"><button class="btn primary" id="nx">Verder</button></div></div>`;
+      st.appendChild(sh);
+      sh.querySelector('#nx').onclick = () => done(ok ? 'ok' : 'bad');
+    }
+  } };
+}
 
 function showTip(tip) { // los venster, bijv. na een fout
   const ov = document.createElement('div');
@@ -478,7 +552,9 @@ function startPart(i, p) {
     if (group.length === 2) flush();
   });
   flush();
-  shuffle(items).forEach(it => steps.push(exStep(it, multi(it) && realToks(it).length >= 3 ? 'hear' : shuffle(['listen', 'nl'])[0])));
+  // tweede ronde: paartjes en een mix van andere oefeningen dan de eerste keer
+  if (items.length >= 4) steps.push(pairsStep(items));
+  shuffle(items).forEach(it => steps.push(exStep(it, mixType(it))));
   runSession(steps, () => lesson(i), stats => {
     const pd = load('vn.parts', {}); pd[l.id] = Math.max(pd[l.id] || 0, p + 1); save('vn.parts', pd);
     const parts = lessonParts(l);
@@ -486,11 +562,18 @@ function startPart(i, p) {
   });
 }
 
+// Oefentype voor de mix: zinnen → luisteren-en-bouwen of gat invullen; losse woorden → luisteren, vertalen of toon
+function mixType(it, withBuild) {
+  if (multi(it)) return shuffle([...(realToks(it).length >= 3 ? ['hear', 'gap'] : ['gap', 'nl']), ...(withBuild ? ['build'] : [])])[0];
+  return shuffle(['listen', 'nl', ...(withBuild ? ['vi'] : []), ...(toneOk(it) ? ['tone'] : [])])[0];
+}
+
 // Herhalen: oefeningen met wat (bijna) vergeten is
 function review() {
   const items = shuffle(dueItems()).slice(0, 12);
-  const pick = it => multi(it) ? shuffle(realToks(it).length >= 3 ? ['build', 'hear', 'nl'] : ['build', 'nl'])[0] : shuffle(['vi', 'nl', 'listen'])[0];
-  runSession(items.map(it => exStep(it, pick(it))), home, stats => sessionDone(stats, ['Klaar', home], home));
+  const steps = items.map(it => exStep(it, mixType(it, true)));
+  if (items.length >= 4) steps.splice(Math.min(4, steps.length), 0, pairsStep(items.slice(0, 5)));
+  runSession(steps, home, stats => sessionDone(stats, ['Klaar', home], home));
 }
 
 function sessionDone(stats, [label, next], back) {
@@ -619,7 +702,7 @@ function exStep(it, type) {
   return { ex: true, draw(st, done) {
     let result = null;
     const again = this.again;
-    function feedback(ok) {
+    function feedback(ok, v = voice()) {
       result = ok ? 'ok' : 'bad';
       chime(ok);
       if (!again) grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
@@ -637,7 +720,7 @@ function exStep(it, type) {
       const fp = bindPair(sh, 'fp', it.vi);
       sh.querySelector('#why')?.addEventListener('click', () => showTip(tip));
       sh.querySelector('#nx').onclick = () => done(result);
-      setTimeout(() => { play(it.vi, fp); }, 380); // na het geluidje
+      setTimeout(() => { play(it.vi, fp, v); }, 380); // na het geluidje
     }
     const checkBar = '<div class="actions"><div class="row"><button class="btn primary" id="chk" disabled>Controleer</button></div></div>';
     if (type === 'build' || type === 'hear') {
@@ -667,6 +750,75 @@ function exStep(it, type) {
         feedback(got === ans.join(' ').toLowerCase());
       };
       if (type === 'hear') play(it.vi, bindPair(st, 'rep', it.vi));
+      return;
+    }
+    // gat invullen: één woord uit de zin is weg
+    if (type === 'gap') {
+      const toks = it.tok, cand = toks.map((t, k) => k).filter(k => toks[k].k);
+      const k = shuffle(cand)[0], right = tileText(toks[k]);
+      const inSent = realToks(it).map(t => tileText(t).toLowerCase());
+      const wordsOf = list => [...new Set(list.flatMap(o => realToks(o).map(tileText)))].filter(w => !inSent.includes(w.toLowerCase()));
+      let pool = wordsOf(lessonItems(it.lesson));
+      if (pool.length < 3) pool = wordsOf(allItems());
+      let wrong = shuffle(pool).slice(0, 3);
+      if (toks[k].k[0] === '{') { const other = right === 'anh' ? 'em' : 'anh'; wrong = [other, ...wrong.filter(w => w !== other)].slice(0, 3); }
+      const opts = shuffle([right, ...wrong]);
+      const sent = toks.map((t, j) => (j === k ? '<span class="gap">?</span>' : esc(tokShow(t, j === 0))) + esc(t.p || '')).join(' ');
+      st.innerHTML = `<div class="kicker">Welk woord ontbreekt?</div>
+        <div class="card q"><div class="prompt" style="font-size:25px;line-height:1.6">${sent}</div><div class="muted" style="margin-top:6px">${esc(it.nl)}</div></div>
+        <div class="bank" style="margin-top:16px">${opts.map((o, j) => `<button class="tile" data-k="${j}">${esc(o)}</button>`).join('')}</div>
+        ${checkBar}`;
+      const chk = st.querySelector('#chk'), gap = st.querySelector('.gap');
+      let sel = null;
+      st.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+        if (result) return;
+        sel = +b.dataset.k;
+        st.querySelectorAll('.tile').forEach(x => x.classList.toggle('sel', x === b));
+        gap.textContent = k === 0 ? opts[sel][0].toUpperCase() + opts[sel].slice(1) : opts[sel];
+        play(opts[sel], b);
+        chk.disabled = false;
+      });
+      chk.onclick = () => {
+        const ok = opts[sel] === right;
+        st.querySelectorAll('.tile').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k] === right) x.classList.add('right'); });
+        if (!ok) st.querySelector(`.tile[data-k="${sel}"]`).classList.add('wrong');
+        chk.parentNode.parentNode.remove();
+        feedback(ok);
+      };
+      return;
+    }
+    // toon kiezen: je hoort een los woord uit de les en kiest de toon
+    if (type === 'tone') {
+      const t = vi(it.vi), ti = toneOfSyl(t);
+      const v = AUDIO[t]?.[voice()]?.ok ? voice() : Object.keys(VOICES).find(x => AUDIO[t]?.[x]?.ok) || voice();
+      const active = T_ORDER.slice(0, Math.max(3, tstate().level));
+      const opts = shuffle([ti, ...shuffle(active.filter(x => x !== ti)).slice(0, 2)]);
+      const hidden = document.createElement('div');
+      st.innerHTML = `<div class="kicker">Welke toon hoor je?</div>
+        <div class="card q">${playPair('rep')}<div id="tpitch" class="pitch big"></div>
+          <div class="muted" style="margin-top:6px">Het woord betekent: <b>${esc(it.nl)}</b></div></div>
+        <div class="topts">${opts.map((i, j) => `<button class="card topt" data-k="${j}">${toneIcon(i)}<span><b>${esc(TONES.names[i])}</b><small>${T_DESC[i]}</small></span></button>`).join('')}</div>
+        ${checkBar}`;
+      const chk = st.querySelector('#chk'), rep = st.querySelector('#rep'), reps = st.querySelector('#reps');
+      let sel = null;
+      const slot = () => result ? st.querySelector('#tpitch') : hidden; // lijntje pas na het antwoord
+      rep.onclick = () => play(it.vi, rep, v, slot());
+      reps.onclick = () => play(it.vi, reps, v, slot(), true);
+      play(it.vi, rep, v, hidden);
+      st.querySelectorAll('.topt').forEach(b => b.onclick = () => {
+        if (result) return;
+        sel = +b.dataset.k;
+        st.querySelectorAll('.topt').forEach(x => x.classList.toggle('sel', x === b));
+        chk.disabled = false;
+      });
+      chk.onclick = () => {
+        const ok = opts[sel] === ti;
+        st.querySelectorAll('.topt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k] === ti) x.classList.add('right'); });
+        if (!ok) st.querySelector(`.topt[data-k="${sel}"]`).classList.add('wrong');
+        st.querySelector('#tpitch').innerHTML = pitchSvg(AUDIO[t]?.[v]?.p);
+        chk.parentNode.parentNode.remove();
+        feedback(ok, v);
+      };
       return;
     }
     // meerkeuze: eerst kiezen (mag je nog wisselen), dan controleren

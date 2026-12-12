@@ -298,6 +298,9 @@ def main():
             manifest[t][vkey] = {"f": fn, "p": p}
             if fn in tone_ok:
                 manifest[t][vkey]["ok"] = tone_ok[fn]
+            elif " " not in t.strip():
+                # losse lettergreep: klopt de toon van deze opname? (voor de oefening 'toon kiezen')
+                manifest[t][vkey]["ok"] = bool(tone_score(tone_of(t), cache.get(fn, []), ref[vkey])[1])
 
     # oude audiobestanden die niet meer gebruikt worden opruimen
     used = {m["f"] for v in manifest.values() for m in v.values()}
