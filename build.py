@@ -192,28 +192,30 @@ def main():
     for l in data["lessons"]:
         for it in l["items"]:
             it["tok"] = tokenize(it["vi"], lower, missing)
-    # grammatica: voorbeeldzinnen en patronen; vakjes (één label per woord) controleren
-    grammar = json.loads((ROOT / "grammar.json").read_text(encoding="utf-8"))
-    gram_texts = []
+    # regels (tips): voorbeelden in vakjes, patronen en het mini-gesprek per les
+    extra_texts = []
     bad_slots = []
-    def slotted(vi, slots):
+    def slotted(vi, slots=""):
         tok = tokenize(vi, lower, missing)
         if slots and len(slots.split()) != len(tok):
             bad_slots.append(f"{vi!r}: {len(tok)} woorden, {len(slots.split())} vakjes")
-        gram_texts.append(vi)
+        extra_texts.append(vi)
         return tok
-    for rule in grammar["rules"]:
-        rule["ex"] = [[e[0], e[1], e[2] if len(e) > 2 else "", slotted(e[0], e[2] if len(e) > 2 else "")] for e in rule.get("ex", [])]
-        for v in rule.get("pattern", {}).get("vars", []):
-            v["tok"] = slotted(v["vi"], v["s"])
+    for l in data["lessons"]:
+        for tip in l.get("tips", []):
+            tip["ex"] = [[e[0], e[1], e[2] if len(e) > 2 else "", slotted(e[0], e[2] if len(e) > 2 else "")] for e in tip.get("ex", [])]
+            for v in tip.get("pattern", {}).get("vars", []):
+                v["tok"] = slotted(v["vi"], v["s"])
+        for line in l.get("dialog", []):
+            # de ander: ['a', zin, nl]; jij: ['me', [goed, fout, fout], nl] → alleen het goede antwoord krijgt audio
+            line.append(slotted(line[1] if line[0] == "a" else line[1][0]))
     if missing:
         raise SystemExit("Deze woorden staan nog niet in words.json: " + ", ".join(sorted(missing)))
     if bad_slots:
-        raise SystemExit("Aantal vakjes klopt niet in grammar.json:\n  " + "\n  ".join(bad_slots))
+        raise SystemExit("Aantal vakjes klopt niet in lessons.json:\n  " + "\n  ".join(bad_slots))
 
     texts = {render(it["vi"], r) for l in data["lessons"] for it in l["items"] for r in ROLES}
-    texts |= {render(t, r) for t in gram_texts for r in ROLES}
-    texts |= {render(ex[0], r) for l in data["lessons"] for tip in l.get("tips", []) for ex in tip.get("ex", []) for r in ROLES}
+    texts |= {render(t, r) for t in extra_texts for r in ROLES}
     texts |= set(words)  # elk los woord krijgt eigen audio
     tone_words = {t for s in TONE_SETS.values() for t in s}
     texts |= tone_words
@@ -326,7 +328,6 @@ def main():
             p.unlink()
 
     js = "window.LESSONS = " + json.dumps(data["lessons"], ensure_ascii=False, indent=1) + ";\n"
-    js += "window.GRAMMAR = " + json.dumps(grammar, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.WORDS = " + json.dumps(words, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.TONES = " + json.dumps({"names": TONE_NAMES, "sets": TONE_SETS}, ensure_ascii=False) + ";\n"
     js += "window.AUDIO = " + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + ";\n"

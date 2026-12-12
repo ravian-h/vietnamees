@@ -1,31 +1,57 @@
 {
-  "_uitleg": "Bronbestand met alle lessen. {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander (je partner) aanspreekt. Na een wijziging: draai 'python build.py'.",
+  "_uitleg": "Bronbestand met alle lessen, in volgorde. Elke les draait om één regel (de tip). {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander aanspreekt. Tip-voorbeelden: [vi, nl, vakjes]; vakjes = één label per woord (wie tijd doet wat hoe tal vraag niet beleefd). pattern = patroon-oefening. dialog = mini-gesprek: ['a', zin, nl] = de ander, ['me', [goed, fout, fout], nl] = jij kiest. Na een wijziging: draai 'python build.py'.",
   "lessons": [
     {
-      "id": "tonen",
-      "title": "De 6 tonen",
+      "id": "klanken",
+      "title": "Klanken & tonen",
       "emoji": "🎵",
-      "intro": "Vietnamees heeft zes tonen. Hetzelfde lettergreepje 'ma' betekent iets totaal anders afhankelijk van de toon. Luister veel en doe het hardop na. In het Hanoi-dialect klinken alle zes tonen apart (in het zuiden vallen hỏi en ngã samen). Het rode lijntje laat zien hoe de toonhoogte loopt. Moeilijk te horen? Dat is normaal! Oefen ze één voor één in de Toontrainer op het beginscherm.",
+      "intro": "Eerst de klanken. Vietnamees heeft zes tonen: dezelfde lettergreep betekent iets anders bij een andere toon. Het rode lijntje laat zien hoe de toon loopt. Daarna de letters met hoedjes en de medeklinkers die anders klinken dan in het Nederlands. Oefen de tonen ook in de Toontrainer.",
+      "tips": [
+        { "before": 6, "items": [6, 7, 8, 9, 10], "title": "Klinkers met hoedjes",
+          "text": "Een hoedje of haakje maakt er een andere klinker van (de tonen zijn de streepjes en puntjes erbij). **ă** = korte a. **â** = korte 'uh'. **ê** = gesloten e (mee), **e** = open e (pet). **ô** = gesloten o (boot), **o** = open o (pot). **ơ** = 'uh', zoals in 'de'. **ư** = 'oe' met gespreide lippen: die klank heeft het Nederlands niet.",
+          "ex": [["ăn", "eten (ă)"], ["cơm", "rijst (ơ)"], ["từ", "vanuit (ư)"]],
+          "q": { "ask": "Welke klinker heeft geen Nederlandse klank?", "opts": ["ư", "ô", "ê"], "ok": 0,
+                 "why": "Ô klinkt als in 'boot' en ê als in 'mee'. Ư is een 'oe' met gespreide lippen: nieuw voor Nederlanders." } },
+        { "before": 11, "items": [11, 12, 13, 14, 15, 16, 17, 18, 19], "title": "Medeklinkers die anders klinken",
+          "text": "In Hà Nội klinken **d**, **gi** en **r** alle drie als een **z**: dạ = 'za', gì = 'zie', rồi = 'zoj'. De **đ** met streepje is de gewone Nederlandse d. Verder: **nh** = 'nj' (Spanje), **ng** = 'ng' van zingen (ook aan het begin!), **kh** = g/ch van lachen, **ph** = f, **tr** en **ch** = 'tj', **x** = s.",
+          "ex": [["dạ", "ja (d = z)"], ["đi", "gaan (đ = d)"], ["không", "nee (kh = ch)"]],
+          "q": { "ask": "Hoe klinkt de r in rồi (Hà Nội)?", "opts": ["als een z", "als een Nederlandse r", "als een d"], "ok": 0,
+                 "why": "In Hà Nội klinken d, gi en r allemaal als een z. In het zuiden klinkt de r wel als een r." } }
+      ],
       "items": [
-        { "vi": "ma", "nl": "geest", "note": "ngang: vlak en middelhoog, geen teken" },
-        { "vi": "mà", "nl": "maar", "note": "huyền (`): laag en rustig dalend" },
-        { "vi": "má", "nl": "wang", "note": "sắc (´): hoog en stijgend" },
-        { "vi": "mả", "nl": "graf", "note": "hỏi (̉ ): dalend, in Hanoi laag en een beetje 'gevraagd'" },
-        { "vi": "mã", "nl": "code / paard (Chinees-Vietnamees)", "note": "ngã (~): stijgend met een knik/breuk in de stem" },
-        { "vi": "mạ", "nl": "rijstzaailing", "note": "nặng (.): laag, kort en abrupt afgekapt" }
+        { "vi": "ma", "nl": "geest", "note": "Ngang: vlak en middelhoog." },
+        { "vi": "mà", "nl": "maar", "note": "Huyền: laag en rustig dalend." },
+        { "vi": "má", "nl": "wang", "note": "Sắc: stijgt naar hoog." },
+        { "vi": "mả", "nl": "graf", "note": "Hỏi: zakt en komt iets terug, als een vraagje." },
+        { "vi": "mã", "nl": "code / paard (Chinees-Vietnamees)", "note": "Ngã: stijgt met een knik in de keel." },
+        { "vi": "mạ", "nl": "rijstzaailing", "note": "Nặng: laag, kort en afgekapt." },
+        { "vi": "ăn", "nl": "eten", "note": "ă: korte a, zoals in 'kat'." },
+        { "vi": "cơm", "nl": "rijst / maaltijd", "note": "ơ: zoals de e in 'de', maar langer." },
+        { "vi": "từ", "nl": "vanuit", "note": "ư: zeg 'oe', maar met gespreide lippen, alsof je glimlacht." },
+        { "vi": "bố", "nl": "vader", "note": "ô: gesloten o, zoals in 'boot'." },
+        { "vi": "mệt", "nl": "moe", "note": "ê: gesloten e, zoals in 'mee'." },
+        { "vi": "đi", "nl": "gaan", "note": "đ: de gewone Nederlandse d." },
+        { "vi": "dạ", "nl": "ja (heel beleefd)", "note": "d: in Hà Nội een z. Dạ klinkt als 'za'." },
+        { "vi": "gì", "nl": "wat", "note": "gi: ook een z. Gì klinkt als 'zie'." },
+        { "vi": "rồi", "nl": "al", "note": "r: in Hà Nội ook een z. Rồi klinkt als 'zoj'." },
+        { "vi": "nhớ", "nl": "missen", "note": "nh: 'nj', zoals in 'Spanje'." },
+        { "vi": "ngon", "nl": "lekker", "note": "ng: de 'ng' van 'zingen', maar dan vooraan." },
+        { "vi": "không", "nl": "nee / niet", "note": "kh: de ch van 'lachen'." },
+        { "vi": "phở", "nl": "phở (noedelsoep)", "note": "ph: een f. Phở klinkt als 'fuh?'." },
+        { "vi": "trà", "nl": "thee", "note": "tr: in Hà Nội 'tj', net als ch." }
       ]
     },
     {
-      "id": "begroeten",
-      "title": "Begroeten & beleefd",
+      "id": "hallo",
+      "title": "Hallo, ik en jij",
       "emoji": "👋",
-      "intro": "In het Vietnamees zeg je meestal niet alleen 'hallo', maar groet je iemand mét het aanspreekwoord: 'Chào em', 'Chào anh'. 'Vâng' is het beleefde Noordelijke 'ja'.",
+      "intro": "Groeten, bedanken en sorry zeggen. En de belangrijkste regel van het Vietnamees: er is geen vast woord voor ik en jij.",
       "tips": [
-        { "before": 1, "items": [1, 5], "cat": "beleefd", "title": "Ik en jij hangen af van wie ouder is",
-          "text": "Vietnamees heeft geen vast woord voor ik en jij. Je kiest een familiewoord. In een relatie is de man (of oudere) **anh** en de vrouw (of jongere) **em**. Dat woord gebruik je voor jezelf én voor de ander. Jij bent **{I}** en de ander is **{you}**, dus: {I} = ik, {you} = jij.",
-          "ex": [["Chào {you}", "Hoi (tegen je partner)"], ["{I} yêu {you}", "Ik hou van jou"]],
+        { "before": 1, "items": [1, 5], "title": "Ik en jij hangen af van wie ouder is",
+          "text": "Vietnamees heeft geen vast woord voor ik en jij. Je kiest een familiewoord. In een relatie is de man (of oudere) **anh** en de vrouw (of jongere) **em**. Dat woord gebruik je voor jezelf én voor de ander. Jij bent **{I}** en de ander is **{you}**: {I} = ik, {you} = jij.",
+          "ex": [["Chào {you}", "Hoi (tegen je partner)"], ["Cảm ơn {you} nhiều", "Heel erg bedankt"]],
           "q": { "ask": "Hoe zeg je 'hoi' tegen je partner?", "opts": ["Chào {you}", "Chào {I}"], "ok": 0,
-                 "why": "Je groet met het woord van de ánder erachter: Chào {you}. Met Chào {I} zou je jezelf groeten." } }
+                 "why": "Je groet met het woord van de ánder erachter. {I} is jouw eigen woord: 'ik'." } }
       ],
       "items": [
         { "vi": "Xin chào", "nl": "Hallo (neutraal, wat formeel)" },
@@ -37,59 +63,317 @@
         { "vi": "Không có gì", "nl": "Graag gedaan" },
         { "vi": "Xin lỗi", "nl": "Sorry / pardon" },
         { "vi": "Không sao", "nl": "Geeft niet" },
-        { "vi": "Vâng", "nl": "Ja (beleefd, Noordelijk)" },
-        { "vi": "Dạ", "nl": "Ja (heel beleefd, tegen ouderen)" },
-        { "vi": "Không", "nl": "Nee" }
+        { "vi": "Vâng", "nl": "Ja (beleefd, Noordelijk)" }
+      ],
+      "dialog": [
+        ["a", "Chào {I}!", "Hoi!"],
+        ["me", ["Chào {you}!", "Chào {I}!", "Tạm biệt!"], "Hoi!"],
+        ["a", "Xin lỗi!", "Sorry!"],
+        ["me", ["Không sao.", "Cảm ơn.", "Xin chào."], "Geeft niet."],
+        ["a", "Tạm biệt {I}!", "Doei!"],
+        ["me", ["Hẹn gặp lại!", "Không có gì.", "Xin lỗi."], "Tot de volgende keer!"]
       ]
     },
     {
-      "id": "kennismaken",
-      "title": "Kennismaken",
+      "id": "wie",
+      "title": "Wie ben je?",
       "emoji": "🙂",
-      "intro": "Vietnamees gebruikt geen vaste woorden voor 'ik' en 'jij'. Je kiest een woord dat de relatie aangeeft. In een relatie is het meestal 'anh' (de man / oudere) en 'em' (de vrouw / jongere). Tegen vrienden van je leeftijd zeg je 'bạn'.",
+      "intro": "Jezelf voorstellen: je naam, waar je vandaan komt. De regel: là betekent 'zijn', maar alleen vóór een ding of persoon.",
       "tips": [
-        { "before": 0, "items": [0], "cat": "vraag", "title": "Het vraagwoord staat achteraan",
-          "text": "Een vraag bouw je net als een gewone zin. Het vraagwoord komt op de plek waar het antwoord zou staan, meestal aan het eind. **Tên {you} là gì?** = letterlijk: naam jij is wat?",
-          "ex": [["Tên {you} là gì?", "Hoe heet je?"], ["Cái này là gì?", "Wat is dit?"]],
-          "q": { "ask": "Hoe vraag je 'Wat is dit?' (dit = cái này)", "opts": ["Cái này là gì?", "Gì là cái này?"], "ok": 0,
-                 "why": "Het antwoord zou zijn: Cái này là phở. Gì staat op de plek van het antwoord: achteraan." } },
-        { "before": 3, "items": [3, 4, 7, 8], "cat": "bouw", "title": "Eerst het ding, dan de beschrijving",
-          "text": "In het Vietnamees staat het beschrijvende woord ná het woord dat het beschrijft. Precies andersom dan in het Nederlands. **người Hà Lan** = persoon Nederland = Nederlander. **tiếng Việt** = taal Viet = Vietnamees.",
-          "ex": [["{I} là người Hà Lan", "Ik ben Nederlander"], ["{I} đang học tiếng Việt", "Ik ben Vietnamees aan het leren"]],
-          "q": { "ask": "Hoe zeg je 'Vietnamees (persoon)'? (persoon = người)", "opts": ["người Việt", "Việt người"], "ok": 0,
-                 "why": "Eerst người (persoon), dan Việt: người Việt." } },
-        { "before": 5, "items": [5], "cat": "vraag", "title": "Ja/nee-vraag: có … không?",
-          "text": "Een ja/nee-vraag maak je met **có** vóór en **không** achter het werkwoord of bijvoeglijk naamwoord. Letterlijk: wel … niet? **{you} có khỏe không?** = jij wel gezond niet? = Hoe gaat het?",
-          "ex": [["{you} có khỏe không?", "Hoe gaat het met je?"]],
-          "q": { "ask": "Hoe vraag je 'Ben je moe?' (moe = mệt)", "opts": ["{you} có mệt không?", "{you} mệt có?", "Không {you} mệt?"], "ok": 0,
-                 "why": "Có vóór mệt, không aan het eind: {you} có mệt không?" } },
-        { "before": 6, "items": [3, 6], "cat": "bouw", "title": "Geen 'zijn' bij een bijvoeglijk naamwoord",
-          "text": "**Là** (zijn) gebruik je alleen vóór een zelfstandig naamwoord: {I} là người Hà Lan. Bij een bijvoeglijk naamwoord zoals khỏe (goed) of vui (blij) laat je het weg: dat doet zelf het werk. **{I} khỏe** = ik (ben) goed.",
-          "ex": [["{I} là người Hà Lan", "Ik ben Nederlander"], ["{I} khỏe, cảm ơn {you}", "Goed, dank je"]],
-          "q": { "ask": "Hoe zeg je 'Ik ben blij' (blij = vui)?", "opts": ["{I} vui", "{I} là vui"], "ok": 0,
-                 "why": "Vui is een bijvoeglijk naamwoord, dus zonder là: {I} vui." } }
+        { "before": 2, "items": [0, 1, 2, 3, 6, 7], "title": "Là = zijn, vóór een ding of persoon",
+          "text": "**Là** betekent zijn: ben, bent, is. Het verandert nooit: ik ben, jij bent, het is: steeds là. Je gebruikt het vóór een ding of persoon: {I} là người Hà Lan. Een beschrijving komt ná het ding: **người Hà Lan** = persoon Nederland = Nederlander.",
+          "ex": [["{I} là người Hà Lan", "Ik ben Nederlander", "wie doet wat hoe"], ["Cái này là cà phê", "Dit is koffie", "wie doet wat"]],
+          "q": { "ask": "Hoe zeg je 'Dit is thee'?", "opts": ["Cái này là trà", "Cái này trà là", "Là cái này trà"], "ok": 0,
+                 "why": "Wie · là · wat: cái này (dit) là (is) trà (thee)." },
+          "pattern": {
+            "title": "Là-schuif",
+            "ask": "Kies wie of wat. Là blijft steeds hetzelfde.",
+            "vars": [
+              { "k": "ik", "vi": "{I} là người Hà Lan", "nl": "Ik ben Nederlander", "s": "wie doet wat hoe" },
+              { "k": "jij", "vi": "{you} là người Việt", "nl": "Jij bent Vietnamees", "s": "wie doet wat hoe" },
+              { "k": "dit (koffie)", "vi": "Cái này là cà phê", "nl": "Dit is koffie", "s": "wie doet wat" },
+              { "k": "dit (pho)", "vi": "Cái này là phở", "nl": "Dit is pho", "s": "wie doet wat" },
+              { "k": "dit (thee)", "vi": "Cái này là trà", "nl": "Dit is thee", "s": "wie doet wat" }
+            ]
+          } }
       ],
       "items": [
         { "vi": "Tên {you} là gì?", "nl": "Hoe heet je?" },
         { "vi": "Tên {I} là ...", "nl": "Mijn naam is ..." },
-        { "vi": "Rất vui được gặp bạn", "nl": "Leuk je te ontmoeten (tegen een vriend(in))" },
         { "vi": "{I} là người Hà Lan", "nl": "Ik ben Nederlander" },
+        { "vi": "{you} là người Việt", "nl": "Jij bent Vietnamees" },
         { "vi": "{I} đến từ Hà Lan", "nl": "Ik kom uit Nederland" },
-        { "vi": "{you} có khỏe không?", "nl": "Hoe gaat het met je?" },
-        { "vi": "{I} khỏe, cảm ơn {you}", "nl": "Goed, dank je" },
-        { "vi": "{I} đang học tiếng Việt", "nl": "Ik ben Vietnamees aan het leren" },
-        { "vi": "{I} nói được một chút tiếng Việt", "nl": "Ik spreek een beetje Vietnamees" },
-        { "vi": "{I} không hiểu", "nl": "Ik begrijp het niet" },
-        { "vi": "{you} nói chậm lại được không?", "nl": "Kun je langzamer praten?" }
+        { "vi": "Rất vui được gặp {you}", "nl": "Leuk je te ontmoeten" },
+        { "vi": "Cái này là cà phê", "nl": "Dit is koffie" },
+        { "vi": "Cái này là phở", "nl": "Dit is pho" }
+      ],
+      "dialog": [
+        ["a", "Chào {I}! Tên {I} là gì?", "Hoi! Hoe heet je?"],
+        ["me", ["Tên {I} là ...", "{I} là cà phê.", "Cảm ơn {you}."], "Mijn naam is ..."],
+        ["a", "{I} đến từ đâu?", "Waar kom je vandaan?"],
+        ["me", ["{I} đến từ Hà Lan.", "{I} là Hà Lan người.", "Hà Lan là {I}."], "Ik kom uit Nederland."],
+        ["a", "Rất vui được gặp {I}!", "Leuk je te ontmoeten!"],
+        ["me", ["Rất vui được gặp {you}!", "Không sao.", "Tạm biệt."], "Leuk jou te ontmoeten!"]
       ]
     },
     {
-      "id": "getallen",
-      "title": "Getallen 0–10",
-      "emoji": "🔢",
-      "intro": "Let op de tonen: 'năm' (5) en 'nằm' (liggen) verschillen alleen in toon. Goede tonenoefening!",
+      "id": "doen",
+      "title": "Wat doe je?",
+      "emoji": "☕",
+      "intro": "Werkwoorden: eten, drinken, leren, houden van. De regel: wie · doet · wat, en het werkwoord verandert nooit.",
+      "tips": [
+        { "before": 6, "items": [6, 7, 8, 9, 10, 11, 12, 13], "title": "Wie · doet · wat, en het werkwoord verandert nooit",
+          "text": "Een zin staat in een vaste volgorde: **wie** · **doet** · **wat**, net als 'ik eet pho'. Het werkwoord verandert nooit: **ăn** = eet, eten, at, gegeten. Ook voor ik, jij en zij blijft het ăn. In de app heeft elk vakje een kleur. Tik op een vakje om het woord te horen.",
+          "ex": [["{I} ăn phở", "Ik eet pho", "wie doet wat"], ["{you} uống cà phê", "Jij drinkt koffie", "wie doet wat"], ["{I} yêu {you}", "Ik hou van jou", "wie doet wat"]],
+          "q": { "ask": "Hoe zeg je 'Jij drinkt koffie'?", "opts": ["{you} uống cà phê", "Uống {you} cà phê", "{you} cà phê uống"], "ok": 0,
+                 "why": "Wie ({you}) · doet (uống) · wat (cà phê). En uống blijft uống: geen -t erachter." },
+          "pattern": {
+            "title": "Wie-doet-wat-schuif",
+            "ask": "Wissel wie of wat er gebeurt. Het werkwoord verandert nooit.",
+            "vars": [
+              { "k": "ik eet", "vi": "{I} ăn phở", "nl": "Ik eet pho", "s": "wie doet wat" },
+              { "k": "jij eet", "vi": "{you} ăn phở", "nl": "Jij eet pho", "s": "wie doet wat" },
+              { "k": "ik drink", "vi": "{I} uống cà phê", "nl": "Ik drink koffie", "s": "wie doet wat" },
+              { "k": "jij drinkt", "vi": "{you} uống trà", "nl": "Jij drinkt thee", "s": "wie doet wat" },
+              { "k": "ik wil eten", "vi": "{I} muốn ăn phở", "nl": "Ik wil pho eten", "s": "wie doet doet wat" },
+              { "k": "ik leer", "vi": "{I} học tiếng Việt", "nl": "Ik leer Vietnamees", "s": "wie doet wat" }
+            ]
+          } }
+      ],
       "items": [
-        { "vi": "không", "nl": "0" },
+        { "vi": "ăn", "nl": "eten" },
+        { "vi": "uống", "nl": "drinken" },
+        { "vi": "học", "nl": "leren" },
+        { "vi": "thích", "nl": "leuk vinden / lekker vinden" },
+        { "vi": "muốn", "nl": "willen" },
+        { "vi": "yêu", "nl": "houden van" },
+        { "vi": "{I} ăn phở", "nl": "Ik eet pho" },
+        { "vi": "{I} uống cà phê", "nl": "Ik drink koffie" },
+        { "vi": "{you} uống trà", "nl": "Jij drinkt thee" },
+        { "vi": "{I} học tiếng Việt", "nl": "Ik leer Vietnamees" },
+        { "vi": "{I} thích phở", "nl": "Ik vind pho lekker" },
+        { "vi": "{I} muốn uống nước", "nl": "Ik wil water drinken" },
+        { "vi": "{I} yêu {you}", "nl": "Ik hou van jou" },
+        { "vi": "{I} nhớ {you}", "nl": "Ik mis je" }
+      ],
+      "dialog": [
+        ["a", "{I} muốn uống gì?", "Wat wil je drinken?"],
+        ["me", ["{I} muốn uống cà phê.", "Cà phê {I} uống muốn.", "{I} là cà phê."], "Ik wil koffie drinken."],
+        ["a", "Đi ăn phở nhé?", "Zullen we pho gaan eten?"],
+        ["me", ["Vâng, {I} thích phở!", "Phở thích {I}.", "Xin lỗi."], "Ja, ik vind pho lekker!"],
+        ["a", "{you} yêu {I}.", "Ik hou van je."],
+        ["me", ["{I} cũng yêu {you}.", "{you} cũng yêu {I}.", "Yêu {I} cũng {you}."], "Ik hou ook van jou."]
+      ]
+    },
+    {
+      "id": "niet",
+      "title": "Niet, en wel of niet?",
+      "emoji": "🙅",
+      "intro": "Iets ontkennen en ja/nee-vragen stellen. De regel: không vóór het werkwoord = niet. Có … không? = wel of niet?",
+      "tips": [
+        { "before": 1, "items": [1, 2, 3, 4, 6, 8, 10], "title": "Không = niet, có … không? = wel of niet?",
+          "text": "**Không** vóór het werkwoord = niet: {I} **không** hiểu = ik begrijp (het) niet. Een ja/nee-vraag maak je met **có** vóór en **không** achteraan: {you} **có** muốn trà **không**? = wil je thee (wel of niet)? Je antwoordt met het werkwoord: **có** (ja) of **không** (nee).",
+          "ex": [["{I} không hiểu", "Ik begrijp het niet", "wie niet doet"], ["{you} có muốn uống trà không?", "Wil je thee?", "wie vraag doet doet wat vraag"]],
+          "q": { "ask": "Hoe zeg je 'Ik wil geen koffie'?", "opts": ["{I} không muốn cà phê", "{I} muốn không cà phê", "Không {I} muốn cà phê"], "ok": 0,
+                 "why": "Không staat direct vóór het werkwoord: không muốn = wil niet." },
+          "pattern": {
+            "title": "Niet-schuif",
+            "ask": "Maak de zin ontkennend of een vraag. Kijk waar không komt.",
+            "vars": [
+              { "k": "thích", "vi": "{I} thích phở", "nl": "Ik vind pho lekker", "s": "wie doet wat" },
+              { "k": "không thích", "vi": "{I} không thích phở", "nl": "Ik vind pho niet lekker", "s": "wie niet doet wat" },
+              { "k": "có thích … không?", "vi": "{you} có thích phở không?", "nl": "Vind jij pho lekker?", "s": "wie vraag doet wat vraag" },
+              { "k": "không ăn", "vi": "{I} không ăn phở", "nl": "Ik eet geen pho", "s": "wie niet doet wat" },
+              { "k": "có ăn … không?", "vi": "{you} có ăn phở không?", "nl": "Eet jij pho?", "s": "wie vraag doet wat vraag" }
+            ]
+          } }
+      ],
+      "items": [
+        { "vi": "Không", "nl": "Nee" },
+        { "vi": "{I} không hiểu", "nl": "Ik begrijp het niet" },
+        { "vi": "{I} không thích cà phê", "nl": "Ik vind koffie niet lekker" },
+        { "vi": "{I} không ăn được cay", "nl": "Ik kan niet tegen pittig" },
+        { "vi": "{you} có khỏe không?", "nl": "Hoe gaat het met je?" },
+        { "vi": "{I} khỏe, cảm ơn {you}", "nl": "Goed, dank je" },
+        { "vi": "{you} có muốn uống trà không?", "nl": "Wil je thee?" },
+        { "vi": "Có", "nl": "Ja (wel)" },
+        { "vi": "{you} có mệt không?", "nl": "Ben je moe?" },
+        { "vi": "{I} nói được một chút tiếng Việt", "nl": "Ik spreek een beetje Vietnamees" },
+        { "vi": "{you} nói chậm lại được không?", "nl": "Kun je langzamer praten?" }
+      ],
+      "dialog": [
+        ["a", "{I} có khỏe không?", "Hoe gaat het met je?"],
+        ["me", ["{I} khỏe, cảm ơn {you}.", "{I} không hiểu.", "Không có gì."], "Goed, dank je."],
+        ["a", "{I} có muốn uống trà không?", "Wil je thee?"],
+        ["me", ["Không, {I} muốn uống cà phê.", "Có, {I} không.", "{I} là trà."], "Nee, ik wil koffie."],
+        ["a", "{I} có thích phở không?", "Vind je pho lekker?"],
+        ["me", ["Có, {I} thích phở.", "Không có gì.", "{I} có phở không."], "Ja, ik vind pho lekker."]
+      ]
+    },
+    {
+      "id": "hoe",
+      "title": "Hoe is het?",
+      "emoji": "😋",
+      "intro": "Iets beschrijven: lekker, mooi, moe, blij. De regel: een bijvoeglijk naamwoord heeft geen 'zijn' (là) nodig.",
+      "tips": [
+        { "before": 5, "items": [5, 6, 7, 8, 9, 10, 11], "title": "Geen là bij een bijvoeglijk naamwoord",
+          "text": "Bij een bijvoeglijk naamwoord laat je là weg: {you} **đẹp** = jij (bent) mooi. Het bijvoeglijk naamwoord doet zelf het werk. Sterker maken: **quá** (zo!) of **lắm** (heel) erachter, of **rất** (erg) ervóór. Ontkennen gaat zoals altijd: không đẹp = niet mooi.",
+          "ex": [["Phở ngon quá", "De pho is zo lekker", "wie hoe hoe"], ["{you} đẹp", "Jij bent mooi", "wie hoe"]],
+          "q": { "ask": "Hoe zeg je 'Jij bent mooi'?", "opts": ["{you} đẹp", "{you} là đẹp"], "ok": 0,
+                 "why": "Là gebruik je alleen vóór een ding of persoon. Đẹp doet zelf het werk." },
+          "pattern": {
+            "title": "Hoe-schuif",
+            "ask": "Maak het sterker of juist niet. Waar komt het woordje?",
+            "vars": [
+              { "k": "ngon", "vi": "Phở ngon", "nl": "De pho is lekker", "s": "wie hoe" },
+              { "k": "… quá", "vi": "Phở ngon quá", "nl": "De pho is zó lekker!", "s": "wie hoe hoe" },
+              { "k": "… lắm", "vi": "Phở ngon lắm", "nl": "De pho is heel lekker (lắm erachter)", "s": "wie hoe hoe" },
+              { "k": "rất …", "vi": "Phở rất ngon", "nl": "De pho is erg lekker (rất ervóór)", "s": "wie hoe hoe" },
+              { "k": "không …", "vi": "Phở không ngon", "nl": "De pho is niet lekker", "s": "wie niet hoe" }
+            ]
+          } }
+      ],
+      "items": [
+        { "vi": "ngon", "nl": "lekker" },
+        { "vi": "đẹp", "nl": "mooi" },
+        { "vi": "mệt", "nl": "moe" },
+        { "vi": "vui", "nl": "blij" },
+        { "vi": "dễ thương", "nl": "schattig, lief" },
+        { "vi": "Ngon quá!", "nl": "Heel lekker!" },
+        { "vi": "Phở ngon lắm", "nl": "De pho is heel lekker" },
+        { "vi": "{you} đẹp quá", "nl": "Je bent zo mooi" },
+        { "vi": "{you} dễ thương quá", "nl": "Je bent zo schattig" },
+        { "vi": "{I} mệt quá", "nl": "Ik ben zo moe" },
+        { "vi": "{I} rất vui", "nl": "Ik ben heel blij" },
+        { "vi": "{I} đói quá", "nl": "Ik heb zo'n honger" }
+      ],
+      "dialog": [
+        ["a", "Phở ngon không?", "Is de pho lekker?"],
+        ["me", ["Ngon quá!", "Quá ngon là!", "{I} là ngon."], "Heel lekker!"],
+        ["a", "{I} có mệt không?", "Ben je moe?"],
+        ["me", ["{I} mệt quá.", "{I} là mệt.", "Mệt {I} là."], "Ik ben zo moe."],
+        ["a", "{I} đẹp quá!", "Je bent zo mooi!"],
+        ["me", ["Cảm ơn {you}, {you} cũng đẹp lắm.", "Không sao.", "{I} là đẹp."], "Dank je, jij bent ook heel mooi."]
+      ]
+    },
+    {
+      "id": "vragen",
+      "title": "Vragen stellen",
+      "emoji": "❓",
+      "intro": "Wat, wie, waar, wanneer, waarom, hoeveel. De regel: je draait de zin niet om; het vraagwoord staat op de plek van het antwoord.",
+      "tips": [
+        { "before": 6, "items": [6, 7, 8, 9, 10, 11, 12], "title": "Het vraagwoord staat op de plek van het antwoord",
+          "text": "Je draait de zin niet om. Het vraagwoord komt op de plek waar het antwoord zou staan, vaak aan het eind: {you} ăn **gì**? = jij eet wat? → {I} ăn **phở**. **Ai** (wie) staat vooraan als het de doener is. Alleen **tại sao** (waarom) staat altijd vooraan.",
+          "ex": [["{you} ăn gì?", "Wat eet jij?", "wie doet vraag"], ["Nhà vệ sinh ở đâu?", "Waar is het toilet?", "wie doet vraag"]],
+          "q": { "ask": "Hoe vraag je 'Wat drink jij?'", "opts": ["{you} uống gì?", "Gì {you} uống?", "Uống gì {you}?"], "ok": 0,
+                 "why": "Gì staat op de plek van het antwoord: {you} uống cà phê → {you} uống gì?" },
+          "pattern": {
+            "title": "Vraag-schuif",
+            "ask": "Kies een vraag. Kijk waar het vraagwoord komt.",
+            "vars": [
+              { "k": "(geen vraag)", "vi": "{you} ăn phở", "nl": "Jij eet pho", "s": "wie doet wat" },
+              { "k": "gì?", "vi": "{you} ăn gì?", "nl": "Wat eet jij?", "s": "wie doet vraag" },
+              { "k": "ai?", "vi": "Ai ăn phở?", "nl": "Wie eet pho?", "s": "vraag doet wat" },
+              { "k": "ở đâu?", "vi": "{you} ở đâu?", "nl": "Waar ben jij?", "s": "wie doet vraag" },
+              { "k": "có … không?", "vi": "{you} có ăn phở không?", "nl": "Eet jij pho? (wel of niet?)", "s": "wie vraag doet wat vraag" }
+            ]
+          } }
+      ],
+      "items": [
+        { "vi": "gì", "nl": "wat" },
+        { "vi": "ai", "nl": "wie" },
+        { "vi": "ở đâu", "nl": "waar" },
+        { "vi": "khi nào", "nl": "wanneer" },
+        { "vi": "tại sao", "nl": "waarom" },
+        { "vi": "bao nhiêu", "nl": "hoeveel" },
+        { "vi": "Cái này là gì?", "nl": "Wat is dit?" },
+        { "vi": "{you} ăn gì?", "nl": "Wat eet jij?" },
+        { "vi": "{you} ở đâu?", "nl": "Waar ben je?" },
+        { "vi": "Nhà vệ sinh ở đâu?", "nl": "Waar is het toilet?" },
+        { "vi": "{you} làm gì đấy?", "nl": "Wat doe je (nu)?" },
+        { "vi": "Ai đấy?", "nl": "Wie is daar?" },
+        { "vi": "Cái này tiếng Việt gọi là gì?", "nl": "Hoe zeg je dit in het Vietnamees?" }
+      ],
+      "dialog": [
+        ["a", "{I} ở đâu?", "Waar ben je?"],
+        ["me", ["{I} ở nhà.", "Nhà ở {I}.", "{I} là nhà."], "Ik ben thuis."],
+        ["a", "{I} làm gì đấy?", "Wat doe je?"],
+        ["me", ["{I} học tiếng Việt.", "Gì {I} học?", "Tiếng Việt là gì?"], "Ik leer Vietnamees."],
+        ["a", "Tại sao?", "Waarom?"],
+        ["me", ["Vì {I} yêu {you}!", "{I} không hiểu.", "Tạm biệt!"], "Omdat ik van je hou!"]
+      ]
+    },
+    {
+      "id": "tijd",
+      "title": "Gisteren, nu, morgen",
+      "emoji": "⏱️",
+      "intro": "Over vroeger, nu en straks praten. De regel: het werkwoord blijft hetzelfde; een los woordje zegt wanneer.",
+      "tips": [
+        { "before": 4, "items": [4, 5, 6, 7, 8, 9, 10, 11], "title": "Tijd = een los woordje bij het werkwoord",
+          "text": "Het werkwoord verandert nooit. Een woordje **vóór** het werkwoord zegt wanneer: **đã** (verleden), **đang** (nu bezig), **sẽ** (straks), **chưa** (nog niet). **Rồi** (al) staat achteraan. Ook een tijd zoals **ngày mai** (morgen) mag vooraan. Vaak laat je het weg: de situatie zegt het al.",
+          "ex": [["{I} đã ăn phở", "Ik heb pho gegeten", "wie tijd doet wat"], ["Ngày mai {I} sẽ học", "Morgen ga ik leren", "tijd wie tijd doet"], ["{I} ăn rồi", "Ik heb al gegeten", "wie doet tijd"]],
+          "q": { "ask": "Je partner vraagt: {I} ăn cơm chưa? Je hebt al gegeten. Wat zeg je?", "opts": ["{I} ăn rồi", "{I} chưa ăn"], "ok": 0,
+                 "why": "Rồi = al gebeurd. {I} chưa ăn betekent: ik heb nog niet gegeten." },
+          "pattern": {
+            "title": "Tijd-schuif",
+            "ask": "Kies een tijdwoordje. Het werkwoord ăn blijft steeds hetzelfde.",
+            "vars": [
+              { "k": "–", "vi": "{I} ăn phở", "nl": "Ik eet pho (de situatie zegt wanneer)", "s": "wie doet wat" },
+              { "k": "đã", "vi": "{I} đã ăn phở", "nl": "Ik heb pho gegeten (verleden)", "s": "wie tijd doet wat" },
+              { "k": "đang", "vi": "{I} đang ăn phở", "nl": "Ik ben pho aan het eten", "s": "wie tijd doet wat" },
+              { "k": "sẽ", "vi": "{I} sẽ ăn phở", "nl": "Ik ga pho eten", "s": "wie tijd doet wat" },
+              { "k": "… rồi", "vi": "{I} ăn phở rồi", "nl": "Ik heb al pho gegeten", "s": "wie doet wat tijd" },
+              { "k": "chưa", "vi": "{I} chưa ăn phở", "nl": "Ik heb nog geen pho gegeten", "s": "wie tijd doet wat" }
+            ]
+          } }
+      ],
+      "items": [
+        { "vi": "hôm nay", "nl": "vandaag" },
+        { "vi": "ngày mai", "nl": "morgen" },
+        { "vi": "hôm qua", "nl": "gisteren" },
+        { "vi": "bây giờ", "nl": "nu" },
+        { "vi": "{I} đang học tiếng Việt", "nl": "Ik ben Vietnamees aan het leren" },
+        { "vi": "{you} đang làm gì đấy?", "nl": "Wat ben je aan het doen?" },
+        { "vi": "{I} đã ăn phở", "nl": "Ik heb pho gegeten" },
+        { "vi": "Ngày mai {I} sẽ uống cà phê", "nl": "Morgen ga ik koffie drinken" },
+        { "vi": "{you} ăn cơm chưa?", "nl": "Heb je al gegeten?" },
+        { "vi": "{I} ăn rồi", "nl": "Ik heb al gegeten" },
+        { "vi": "{I} chưa ăn", "nl": "Ik heb nog niet gegeten" },
+        { "vi": "{I} no rồi", "nl": "Ik zit vol" }
+      ],
+      "dialog": [
+        ["a", "{I} ăn cơm chưa?", "Heb je al gegeten?"],
+        ["me", ["{I} ăn rồi.", "{I} ăn chưa?", "Ăn {I} rồi."], "Ik heb al gegeten."],
+        ["a", "Ngày mai {I} làm gì?", "Wat doe je morgen?"],
+        ["me", ["Ngày mai {I} sẽ học tiếng Việt.", "Hôm qua {I} sẽ học.", "{I} đã ngày mai."], "Morgen ga ik Vietnamees leren."],
+        ["a", "Bây giờ {I} đang làm gì?", "Wat ben je nu aan het doen?"],
+        ["me", ["{I} đang uống cà phê.", "{I} đã uống ngày mai.", "Cà phê đang."], "Ik ben koffie aan het drinken."]
+      ]
+    },
+    {
+      "id": "tellen",
+      "title": "Tellen & betalen",
+      "emoji": "🔢",
+      "intro": "Getallen, bestellen en betalen. De regel: het getal staat vóór het ding, en het ding verandert niet (geen meervoud).",
+      "tips": [
+        { "before": 10, "items": [10, 11, 12, 13], "title": "Getal vóór het ding, geen meervoud",
+          "text": "Het getal staat vóór het ding, net als in het Nederlands: **hai cà phê** = twee koffie. Maar het ding verandert nooit: geen -s of -en. Tientallen: **ba mươi** = drie-tien = 30. **Nghìn** = duizend: **năm mươi nghìn** = 50.000 (đồng). Bestellen: **cho {I}** … = geef mij …",
+          "ex": [["Hai cà phê", "Twee koffie", "tal wat"], ["Cho {I} ba trà", "Mag ik drie thee", "doet wie tal wat"]],
+          "q": { "ask": "Hoe zeg je 'twee thee'?", "opts": ["hai trà", "trà hai", "hai tràs"], "ok": 0,
+                 "why": "Getal vóór het ding, en trà blijft trà." },
+          "pattern": {
+            "title": "Bestel-schuif",
+            "ask": "Bestel iets anders. Cho {I} blijft vooraan, het getal staat vóór het ding.",
+            "vars": [
+              { "k": "1 cà phê", "vi": "Cho {I} một cà phê", "nl": "Mag ik één koffie", "s": "doet wie tal wat" },
+              { "k": "2 cà phê", "vi": "Cho {I} hai cà phê", "nl": "Mag ik twee koffie", "s": "doet wie tal wat" },
+              { "k": "3 trà", "vi": "Cho {I} ba trà", "nl": "Mag ik drie thee", "s": "doet wie tal wat" },
+              { "k": "1 phở", "vi": "Cho {I} một phở", "nl": "Mag ik één pho", "s": "doet wie tal wat" },
+              { "k": "4 bún chả", "vi": "Cho {I} bốn bún chả", "nl": "Mag ik vier bún chả", "s": "doet wie tal wat" }
+            ]
+          } }
+      ],
+      "items": [
         { "vi": "một", "nl": "1" },
         { "vi": "hai", "nl": "2" },
         { "vi": "ba", "nl": "3" },
@@ -99,87 +383,30 @@
         { "vi": "bảy", "nl": "7" },
         { "vi": "tám", "nl": "8" },
         { "vi": "chín", "nl": "9" },
-        { "vi": "mười", "nl": "10" }
-      ]
-    },
-    {
-      "id": "eten",
-      "title": "Eten & drinken",
-      "emoji": "🍜",
-      "intro": "'Em ăn cơm chưa?' (Heb je al gegeten?) is in Vietnam een heel normale, zorgzame vraag. Het betekent eigenlijk: 'Ik denk aan je, gaat alles goed?'. 'Cơm' is rijst, maar ook 'maaltijd' in het algemeen.",
-      "tips": [
-        { "before": 9, "items": [9, 10, 11, 12], "cat": "tijd", "title": "Al en nog niet: rồi en chưa",
-          "text": "Werkwoorden veranderen nooit. Tijd geef je aan met losse woordjes. **Rồi** achteraan = al, het is gebeurd: {I} ăn rồi = ik heb al gegeten. **Chưa** = nog niet. Aan het eind van een vraag betekent chưa: al? {you} ăn cơm chưa? = heb je al gegeten?",
-          "ex": [["{I} ăn rồi", "Ik heb al gegeten"], ["{you} ăn cơm chưa?", "Heb je al gegeten?"]],
-          "q": { "ask": "Je partner vraagt: {I} ăn cơm chưa? Je hebt al gegeten. Wat zeg je?", "opts": ["{I} ăn rồi", "{I} chưa ăn"], "ok": 0,
-                 "why": "Rồi = al gebeurd. {I} chưa ăn betekent: ik heb nog niet gegeten." } }
+        { "vi": "mười", "nl": "10" },
+        { "vi": "Hai cà phê", "nl": "Twee koffie" },
+        { "vi": "Cho {I} hai cà phê", "nl": "Mag ik twee koffie" },
+        { "vi": "Cái này bao nhiêu tiền?", "nl": "Hoeveel kost dit?" },
+        { "vi": "Năm mươi nghìn", "nl": "50.000 (đồng)" }
       ],
-      "items": [
-        { "vi": "ăn", "nl": "eten" },
-        { "vi": "uống", "nl": "drinken" },
-        { "vi": "cơm", "nl": "rijst / maaltijd" },
-        { "vi": "nước", "nl": "water" },
-        { "vi": "cà phê", "nl": "koffie" },
-        { "vi": "trà", "nl": "thee" },
-        { "vi": "phở", "nl": "phở (noedelsoep)" },
-        { "vi": "bún chả", "nl": "bún chả (Hanoi-gerecht: noedels met gegrild vlees)" },
-        { "vi": "Ngon quá!", "nl": "Heel lekker!" },
-        { "vi": "{I} đói rồi", "nl": "Ik heb honger" },
-        { "vi": "{I} no rồi", "nl": "Ik zit vol" },
-        { "vi": "{you} ăn cơm chưa?", "nl": "Heb je al gegeten?" },
-        { "vi": "{I} ăn rồi", "nl": "Ik heb al gegeten" },
-        { "vi": "{I} không ăn được cay", "nl": "Ik kan niet tegen pittig" }
-      ]
-    },
-    {
-      "id": "liefde",
-      "title": "Liefde & relatie",
-      "emoji": "❤️",
-      "intro": "'Yêu' is 'houden van' (romantisch). 'Thương' is warmer en zachter: liefhebben, om iemand geven, je zorgen maken om iemand. Veel Vietnamezen vinden 'thương' zelfs dieper. 'Nhé' aan het eind maakt een zin vriendelijk en zacht.",
-      "tips": [
-        { "before": 4, "items": [4], "cat": "bouw", "title": "Zo en heel: quá en lắm achteraan",
-          "text": "Om iets sterker te maken zet je **quá** (zo!) of **lắm** (heel) ná het bijvoeglijk naamwoord. **Rất** (heel) staat er juist vóór. {you} dễ thương quá = jij schattig zo = je bent zo schattig.",
-          "ex": [["{you} dễ thương quá", "Je bent zo schattig"], ["Ngon quá!", "Heel lekker!"]],
-          "q": { "ask": "Hoe zeg je 'Je bent heel mooi' (mooi = đẹp)?", "opts": ["{you} đẹp lắm", "{you} lắm đẹp"], "ok": 0,
-                 "why": "Lắm staat achter đẹp. Ook goed: {you} rất đẹp, met rất ervóór." } },
-        { "before": 5, "items": [5], "cat": "tijd", "title": "Nu bezig: đang",
-          "text": "Werkwoorden veranderen nooit: học is leren, leer, leert én leerde. Wil je zeggen dat iets nú bezig is, zet dan **đang** vóór het werkwoord. {you} đang làm gì đấy? = jij bezig doen wat? = wat ben je aan het doen?",
-          "ex": [["{you} đang làm gì đấy?", "Wat ben je aan het doen?"], ["{I} đang học tiếng Việt", "Ik ben Vietnamees aan het leren"]],
-          "q": { "ask": "Hoe zeg je 'Ik ben aan het eten'?", "opts": ["{I} đang ăn", "{I} ăn đang", "Đang {I} ăn"], "ok": 0,
-                 "why": "Đang staat direct vóór het werkwoord: {I} đang ăn." } },
-        { "before": 8, "items": [8], "cat": "beleefd", "title": "Zachter met nhé",
-          "text": "**Nhé** aan het eind maakt een zin vriendelijk, zoals 'hè?' of 'oké?'. Handig bij een voorstel of verzoek: Đợi {I} một chút nhé = wacht even op me, oké?",
-          "ex": [["Đợi {I} một chút nhé", "Wacht even op me, oké?"]] }
-      ],
-      "items": [
-        { "vi": "{I} yêu {you}", "nl": "Ik hou van jou" },
-        { "vi": "{I} cũng yêu {you}", "nl": "Ik hou ook van jou" },
-        { "vi": "{I} thương {you}", "nl": "Ik geef om je / ik hou van je (warm, teder)" },
-        { "vi": "{I} nhớ {you}", "nl": "Ik mis je" },
-        { "vi": "{you} dễ thương quá", "nl": "Je bent zo schattig" },
-        { "vi": "{you} đang làm gì đấy?", "nl": "Wat ben je aan het doen?" },
-        { "vi": "{you} ở đâu?", "nl": "Waar ben je?" },
-        { "vi": "{you} có mệt không?", "nl": "Ben je moe?" },
-        { "vi": "Đợi {I} một chút nhé", "nl": "Wacht even op me, oké?" },
-        { "vi": "{I} rất vui khi ở bên {you}", "nl": "Ik ben blij als ik bij jou ben" },
-        { "vi": "Hôn {I} đi", "nl": "Geef me een kusje" },
-        { "vi": "Chúc {you} ngủ ngon", "nl": "Slaap lekker" }
+      "dialog": [
+        ["a", "{I} muốn uống gì?", "Wat wil je drinken?"],
+        ["me", ["Cho {I} hai cà phê.", "Hai cho cà phê {I}.", "{I} là hai."], "Mag ik twee koffie."],
+        ["a", "Vâng.", "Goed."],
+        ["me", ["Bao nhiêu tiền?", "Tiền bao nhiêu là?", "Cái này là gì?"], "Hoeveel kost het?"],
+        ["a", "Năm mươi nghìn.", "50.000 đồng."],
+        ["me", ["Cảm ơn {you}!", "Xin lỗi!", "Năm mươi?"], "Dank je!"]
       ]
     },
     {
       "id": "familie",
-      "title": "Familie & schoonouders",
+      "title": "Familie & respect",
       "emoji": "👨‍👩‍👧",
-      "intro": "Tegen de ouders van je partner noem je jezelf 'cháu' (kind/neefje). Zijn ze ouder dan jouw eigen ouders, dan spreek je ze aan met 'bác'. Zijn ze jonger, dan 'chú' (vader) en 'cô' (moeder). 'Hai bác' = jullie allebei. 'Ạ' aan het eind maakt een zin respectvol. Dat is heel belangrijk bij ouderen!",
+      "intro": "Familie en ouderen. De regel: ook tegen ouderen gebruik je familiewoorden als ik en jij, en ạ maakt je zin respectvol.",
       "tips": [
-        { "before": 5, "items": [5, 6, 7, 8, 9, 10], "cat": "bouw", "title": "Familiewoorden: ook hier de beschrijving achteraan",
-          "text": "Weet je nog uit Kennismaken? Eerst het ding, daarna wat het beschrijft. **Em gái** = jonger broertje-of-zusje + meisje = jongere zus. **Bạn gái** = vriend + meisje = vriendin. Zo ook: người Hà Lan = persoon Nederland = Nederlander.",
-          "ex": [["em gái", "jongere zus"], ["bạn gái", "vriendin (partner)"]],
-          "q": { "ask": "Gái = meisje, trai = jongen. Hoe zeg je 'vriend (partner)'?", "opts": ["bạn trai", "trai bạn", "bạn gái"], "ok": 0,
-                 "why": "Eerst bạn (vriend), dan trai (jongen): bạn trai." } },
-        { "before": 11, "items": [11, 12, 13, 14], "cat": "beleefd", "title": "Respect voor ouderen: cháu, bác en ạ",
-          "text": "Tegen de ouders van je partner ben jij **cháu** (kind, neefje) en zijn zij **bác** (oom/tante, ouder dan je eigen ouders). **Hai bác** = u allebei. Zet **ạ** aan het eind van je zin: dat maakt hem respectvol. Zonder ạ klinkt het tegen ouderen bot.",
-          "ex": [["Cháu chào hai bác ạ", "Goedendag (tegen de ouders van je partner)"]],
+        { "before": 9, "items": [9, 10, 11, 12], "title": "Tegen ouderen: cháu, bác en ạ",
+          "text": "Tegen ouderen, zoals de ouders van je partner, ben jij **cháu** (kind, neefje) en zijn zij **bác** (oom/tante, ouder dan je eigen ouders). **Hai bác** = u allebei. Zet **ạ** aan het eind van je zin: dat maakt hem respectvol. Zonder ạ klinkt het tegen ouderen bot. Ja zeg je met **dạ**.",
+          "ex": [["Cháu chào bác ạ", "Goedendag (tegen een oudere)", "wie doet wat beleefd"], ["Bác có khỏe không ạ?", "Hoe gaat het met u?", "wie vraag hoe vraag beleefd"]],
           "q": { "ask": "Je komt binnen bij de ouders van je partner. Wat zeg je?", "opts": ["Cháu chào hai bác ạ", "Chào {you}", "Xin chào"], "ok": 0,
                  "why": "Cháu (ik) chào (groet) hai bác (u twee) ạ (respect). Chào {you} is voor je partner, en Xin chào is te afstandelijk." } }
       ],
@@ -193,30 +420,53 @@
         { "vi": "chị gái", "nl": "oudere zus" },
         { "vi": "em trai", "nl": "jongere broer" },
         { "vi": "em gái", "nl": "jongere zus" },
-        { "vi": "bạn gái", "nl": "vriendin (partner)" },
-        { "vi": "bạn trai", "nl": "vriend (partner)" },
         { "vi": "Cháu chào hai bác ạ", "nl": "Goedendag (tegen de ouders van je partner)" },
         { "vi": "Bác có khỏe không ạ?", "nl": "Hoe gaat het met u?" },
         { "vi": "Cháu cảm ơn bác ạ", "nl": "Dank u wel" },
         { "vi": "Cháu mời hai bác ăn cơm ạ", "nl": "Eet smakelijk (beleefd: je nodigt de ouders uit om te beginnen)" }
+      ],
+      "dialog": [
+        ["a", "Chào cháu!", "Hallo!"],
+        ["me", ["Cháu chào bác ạ.", "Chào {you}!", "Bác chào cháu."], "Goedendag."],
+        ["a", "Cháu có khỏe không?", "Gaat het goed met je?"],
+        ["me", ["Dạ, cháu khỏe ạ. Cảm ơn bác.", "{I} khỏe, cảm ơn {you}.", "Không sao."], "Ja, het gaat goed. Dank u."],
+        ["a", "Cháu ăn cơm đi!", "Eet maar!"],
+        ["me", ["Cháu mời bác ăn cơm ạ.", "Cháu ăn cơm.", "Ngon quá."], "Eet smakelijk (u eerst)."]
       ]
     },
     {
-      "id": "vragen",
-      "title": "Vragen & handig",
-      "emoji": "❓",
-      "intro": "Vraagwoorden staan in het Vietnamees vaak aan het eind van de zin: 'Cái này là gì?' = letterlijk 'Dit is wat?'.",
+      "id": "avond",
+      "title": "Een avond samen",
+      "emoji": "💬",
+      "intro": "Geen nieuwe grammatica: alles samen in een echt gesprek. Plus nhé, waarmee je zinnen zachter en vriendelijker maakt.",
+      "tips": [
+        { "before": 0, "items": [0, 1], "title": "Zachter met nhé",
+          "text": "**Nhé** aan het eind maakt een voorstel of verzoek zacht en vriendelijk: 'oké?', 'hè?'. Đi ăn phở **nhé**? = zullen we pho gaan eten? Zonder nhé klinkt het als een bevel.",
+          "ex": [["Đi ăn phở nhé?", "Zullen we pho gaan eten?"], ["Đợi {I} một chút nhé", "Wacht even op me, oké?"]] }
+      ],
       "items": [
-        { "vi": "gì", "nl": "wat" },
-        { "vi": "ai", "nl": "wie" },
-        { "vi": "ở đâu", "nl": "waar" },
-        { "vi": "khi nào", "nl": "wanneer" },
-        { "vi": "tại sao", "nl": "waarom" },
-        { "vi": "bao nhiêu", "nl": "hoeveel" },
-        { "vi": "Cái này là gì?", "nl": "Wat is dit?" },
-        { "vi": "Cái này bao nhiêu tiền?", "nl": "Hoeveel kost dit?" },
-        { "vi": "Nhà vệ sinh ở đâu?", "nl": "Waar is het toilet?" },
-        { "vi": "Cái này tiếng Việt gọi là gì?", "nl": "Hoe zeg je dit in het Vietnamees?" }
+        { "vi": "Đi ăn phở nhé?", "nl": "Zullen we pho gaan eten?" },
+        { "vi": "Đợi {I} một chút nhé", "nl": "Wacht even op me, oké?" },
+        { "vi": "{I} cũng yêu {you}", "nl": "Ik hou ook van jou" },
+        { "vi": "{I} thương {you}", "nl": "Ik geef om je / ik hou van je (warm, teder)" },
+        { "vi": "{I} rất vui khi ở bên {you}", "nl": "Ik ben blij als ik bij jou ben" },
+        { "vi": "Hôn {I} đi", "nl": "Geef me een kusje" },
+        { "vi": "Chúc {you} ngủ ngon", "nl": "Slaap lekker" },
+        { "vi": "Hẹn gặp lại {you}", "nl": "Tot snel" }
+      ],
+      "dialog": [
+        ["a", "{I} đói không?", "Heb je honger?"],
+        ["me", ["{I} đói quá!", "{I} là đói.", "Đói {I} quá."], "Ik heb zo'n honger!"],
+        ["a", "Đi ăn phở nhé?", "Zullen we pho gaan eten?"],
+        ["me", ["Vâng, đi ăn phở nhé!", "Không có gì.", "Xin lỗi."], "Ja, laten we pho gaan eten!"],
+        ["a", "Phở ngon không?", "Is de pho lekker?"],
+        ["me", ["Ngon quá! {I} thích lắm.", "{I} không hiểu.", "Ngon là."], "Heel lekker! Ik vind het heerlijk."],
+        ["a", "{I} no chưa?", "Zit je al vol?"],
+        ["me", ["{I} no rồi. Cảm ơn {you}!", "{I} sẽ no hôm qua.", "Chưa no rồi."], "Ik zit vol. Dank je!"],
+        ["a", "{I} có vui không?", "Ben je blij?"],
+        ["me", ["{I} rất vui khi ở bên {you}.", "Cái này là gì?", "Tạm biệt."], "Ik ben blij als ik bij jou ben."],
+        ["a", "Chúc {I} ngủ ngon!", "Slaap lekker!"],
+        ["me", ["Chúc {you} ngủ ngon!", "Chúc {I} ngủ ngon!", "Hẹn gặp lại hôm qua."], "Slaap lekker!"]
       ]
     }
   ]

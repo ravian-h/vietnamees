@@ -6,7 +6,7 @@ Zet de online versie op je iPhone via Safari → Deel → "Zet op beginscherm". 
 **Mappen**
 - `lessons.json`: alle lessen, zinnen en grammaticatips (`tips`: komen vlak vóór zin `before`, met een mini-vraag `q`)
 - `words.json`: woordenboek met betekenis per woord en woordgroep (voor tikken op een woord en de regel 'woord voor woord')
-- `grammar.json`: grammatica-overzicht. Regels met voorbeelden in gekleurde vakjes (`wie tijd doet wat hoe vraag`, één per woord) en patronen (wissel één vakje). Tips uit `lessons.json` met een `cat` komen er automatisch bij. build.py controleert of het aantal vakjes klopt.
+- Lesopbouw: elke les in `lessons.json` draait om één regel (de tip), in volgorde (les 0 t/m 10). Een tip kan voorbeelden in gekleurde vakjes hebben (`[vi, nl, "wie doet wat"]`, één label per woord), een `pattern` (patroon-oefening) en de les een `dialog` (mini-gesprek). build.py controleert of het aantal vakjes klopt. Het scherm Grammatica toont alle tips per les.
 - `build.py`: deelt zinnen op in woorden, maakt de audio met ZeroTTS (ook per los woord), de iconen, `docs/data.js` en de offline-cache `docs/sw.js`
 - `docs/`: de app zelf, inclusief `audio/`. GitHub Pages publiceert deze map.
 

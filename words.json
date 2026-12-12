@@ -314,8 +314,8 @@
       "g": "kussen"
     },
     "đi": {
-      "g": "(toe!)",
-      "n": "Letterlijk: gaan. Aan het eind maakt het een aanmoediging: hôn anh đi = kus me (toe)."
+      "g": "gaan / (toe!)",
+      "n": "Gaan. Aan het eind van een zin: toe!, maar! (Hôn anh đi = geef me eens een kus)."
     },
     "chúc": {
       "g": "wensen"
@@ -437,6 +437,62 @@
     "sắp": {
       "g": "(zo meteen)",
       "n": "Staat vóór het werkwoord: het gebeurt bijna. Sắp ăn = ga zo eten."
+    },
+    "thích": {
+      "g": "leuk vinden",
+      "n": "Leuk of lekker vinden. Anh thích phở = ik vind pho lekker."
+    },
+    "muốn": {
+      "g": "willen",
+      "n": "Willen. Staat vóór een ander werkwoord: muốn ăn = wil eten."
+    },
+    "đẹp": {
+      "g": "mooi",
+      "n": "Mooi. Werkt zelf als werkwoord: em đẹp = jij (bent) mooi, zonder là."
+    },
+    "lắm": {
+      "g": "heel",
+      "n": "Heel, erg. Staat ná het woord: ngon lắm = heel lekker."
+    },
+    "nhà": {
+      "g": "huis / thuis",
+      "n": "Huis. Ở nhà = thuis."
+    },
+    "vì": {
+      "g": "omdat",
+      "n": "Omdat, want."
+    },
+    "hôm nay": {
+      "g": "vandaag",
+      "l": "dag · nu"
+    },
+    "ngày mai": {
+      "g": "morgen",
+      "l": "dag · morgen"
+    },
+    "hôm qua": {
+      "g": "gisteren",
+      "l": "dag · voorbij"
+    },
+    "bây giờ": {
+      "g": "nu",
+      "l": "dit · uur"
+    },
+    "cho": {
+      "g": "geven / voor",
+      "n": "Geven. Cho anh … = geef mij … (zo bestel je)."
+    },
+    "mươi": {
+      "g": "tiental",
+      "n": "Tiental: ba mươi = 30, năm mươi = 50."
+    },
+    "nghìn": {
+      "g": "duizend",
+      "n": "Duizend (Noordelijk). Năm mươi nghìn = 50.000."
+    },
+    "Việt": {
+      "g": "Vietnam(ees)",
+      "n": "Người Việt = Vietnamees (persoon), tiếng Việt = Vietnamees (taal)."
     }
   }
 }
