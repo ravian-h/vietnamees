@@ -88,6 +88,40 @@
   .choice b { font-size: 17px; }
   .done { text-align: center; padding: 30px 16px; }
   .done .big { font-size: 56px; }
+  .seg.wrap { display: flex; flex-wrap: wrap; }
+  .item .txt { flex: 1; }
+  .item .pitch { flex: none; width: 72px; height: 34px; }
+  .item .pitch:empty { display: none; }
+  .pitch.big { width: 100%; max-width: 260px; height: 80px; margin: 0 auto; }
+  .pitchsvg { width: 100%; height: 100%; overflow: visible; display: block; }
+  .pitchsvg path { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .pitchsvg .mid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .pitchsvg.draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s linear forwards; }
+  .pitchsvg.alt path { stroke: #4a6fa5; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pitchsvg.draw path { animation: none; stroke-dashoffset: 0; } }
+  .trainer-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin: -6px 0 18px; }
+  .tc-icons { display: grid; grid-template-columns: repeat(3, 26px); gap: 2px 4px; flex: none; }
+  .ticon { width: 26px; height: 16px; }
+  .ticon path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+  .ticon.on path { stroke: var(--red); }
+  .tq { text-align: center; padding: 20px 16px; }
+  .tq .pitch.big { margin: 6px auto 0; }
+  .topts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+  .topt { display: flex; align-items: center; gap: 10px; padding: 12px; text-align: left; }
+  .topt .ticon { width: 40px; height: 24px; flex: none; }
+  .topt .ticon path { stroke: var(--red); }
+  .topt b { font-size: 22px; display: block; line-height: 1.1; }
+  .topt small { color: var(--muted); }
+  .topt.right { background: var(--green-soft); border-color: var(--green); }
+  .topt.wrong { background: var(--red-soft); border-color: var(--red); }
+  .dots { display: flex; gap: 5px; justify-content: center; margin: 10px 0 4px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .dots i.g { background: var(--green); } .dots i.r { background: var(--red); }
+  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .contrast > button { padding: 10px; }
+  .contrast .pitch.big { height: 60px; }
+  .levelup { background: var(--gold); color: #2b2420; border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 12px; text-align: center; }
 </style>
 </head>
 <body>
@@ -118,22 +152,52 @@ const lessonItems = l => l.items.map((it, i) => ({ ...it, id: l.id + ':' + i, le
 const dueItems = () => allItems().filter(it => srs[it.id] && srs[it.id].due <= Date.now());
 const learned = l => lessonItems(l).filter(it => (srs[it.id]?.box || 0) >= 1).length;
 
+const VOICES = { vrouw: 'Bảo Trang (vrouw)', man: 'Hữu Đức (man)', man2: 'Quang Minh (man)' };
+const voice = () => VOICES[settings?.voice] ? settings.voice : 'vrouw';
+
+// Toonlijntje: p = halve tonen x2 t.o.v. de gemiddelde hoogte van de stem (null = geen stem)
+function pitchSvg(p, cls = '', dur = 0) {
+  if (!p || !p.length) return '';
+  const W = 200, H = 64, n = Math.max(p.length - 1, 1);
+  const y = v => (H / 2 - (v / 2) * (H / 16)).toFixed(1); // ±8 halve tonen = volle hoogte
+  // rustiger lijn: mediaan van 3 buren, losse puntjes weg
+  p = p.map((v, i) => {
+    if (v == null) return null;
+    const nb = [p[i - 1], v, p[i + 1]].filter(x => x != null);
+    if (nb.length === 1) return null;
+    return nb.sort((a, b) => a - b)[nb.length >> 1];
+  });
+  let d = '', pen = false;
+  p.forEach((v, i) => {
+    if (v == null) { pen = false; return; }
+    d += `${pen ? 'L' : 'M'}${(i / n * W).toFixed(1)} ${y(Math.max(-16, Math.min(16, v)))} `; pen = true;
+  });
+  const anim = dur ? `style="animation-duration:${dur}s"` : '';
+  return `<svg class="pitchsvg ${cls}" viewBox="-4 -4 ${W + 8} ${H + 8}" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" class="mid"/><path d="${d}" pathLength="1" ${anim}/></svg>`;
+}
+const pitchOf = (t, v = voice()) => window.AUDIO?.[t]?.[v]?.p;
+
 // Eén audio-element dat steeds hergebruikt wordt: iOS staat dan ook afspelen
 // toe dat niet direct na een tik komt (bijv. de volgende luistervraag).
 const audio = new Audio();
 audio.preservesPitch = true;
-function play(text, el) {
+function play(text, el, v = voice(), slot) {
   const t = vi(text);
-  const f = window.AUDIO?.[t]?.[settings?.voice || 'vrouw'];
+  const entry = window.AUDIO?.[t]?.[v];
   audio.pause();
+  audio._done = null;
   document.querySelectorAll('.playing').forEach(e => e.classList.remove('playing'));
   if (el) el.classList.add('playing');
   const stop = () => el && el.classList.remove('playing');
-  if (f) {
-    audio.src = 'audio/' + f;
-    audio.playbackRate = settings?.slow ? 0.75 : 1;
-    audio.defaultPlaybackRate = audio.playbackRate;
-    audio.onended = stop;
+  if (entry) {
+    const rate = settings?.slow ? 0.75 : 1;
+    slot = slot || el?.querySelector('.pitch') || document.getElementById('pitch');
+    if (slot) slot.innerHTML = pitchSvg(entry.p, 'draw', (entry.p.length * 0.02 / rate).toFixed(2));
+    audio.src = 'audio/' + entry.f;
+    audio.playbackRate = rate;
+    audio.defaultPlaybackRate = rate;
+    audio.onended = () => { stop(); audio._done?.(); };
     audio.play().catch(stop);
   } else if ('speechSynthesis' in window) { // terugval: stem van de browser
     const u = new SpeechSynthesisUtterance(t); u.lang = 'vi-VN'; u.rate = settings?.slow ? 0.7 : 0.9; u.onend = stop;
@@ -162,6 +226,10 @@ function home() {
       <span><b>${due ? 'Kaarten om te herhalen' : 'Niets te herhalen'}</b><br>
       <span style="opacity:.85;font-size:14px">${due ? 'Tik om te beginnen' : 'Oefen een les, dan komen kaarten op het juiste moment terug'}</span></span>
     </button>
+    <button class="card trainer-card" onclick="toneTrainer()">
+      <span class="tc-icons">${T_ORDER.map((t, k) => toneIcon(t, k < tstate().level)).join('')}</span>
+      <span><b>Toontrainer</b><br><span class="muted" style="font-size:14px">${tstate().level} van de 6 tonen · leer ze één voor één horen</span></span>
+    </button>
     <div class="grid">
       ${LESSONS.map((l, i) => {
         const n = learned(l), t = l.items.length;
@@ -183,8 +251,9 @@ function lesson(i) {
       ${l.items.map((it, j) => `
         <button class="card item" onclick="play(LESSONS[${i}].items[${j}].vi, this)">
           <span class="play">▶</span>
-          <span><div class="vi">${esc(vi(it.vi))}</div><div class="nl">${esc(it.nl)}</div>
+          <span class="txt"><div class="vi">${esc(vi(it.vi))}</div><div class="nl">${esc(it.nl)}</div>
           ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}</span>
+          <span class="pitch"></span>
         </button>`).join('')}
     </div>
     <div class="actions"><div class="row">
@@ -204,11 +273,11 @@ function flashcards(items, title, back) {
     if (!deck.length) return finish(`${total} kaarten geoefend`, '🎉', goBack);
     const it = deck[0];
     const front = dir === 'vi'
-      ? `<div class="vi">${esc(vi(it.vi))}</div><button class="playbig" id="pl">▶</button>`
+      ? `<div class="vi">${esc(vi(it.vi))}</div><div id="pitch" class="pitch big"></div><button class="playbig" id="pl">▶</button>`
       : `<div class="nl"><b>${esc(it.nl)}</b></div>`;
     const backSide = dir === 'vi'
       ? `<div class="nl">${esc(it.nl)}</div>`
-      : `<div class="vi">${esc(vi(it.vi))}</div>`;
+      : `<div class="vi">${esc(vi(it.vi))}</div><div id="pitch" class="pitch big"></div>`;
     $app.innerHTML = `
       <button class="back" id="bk">← Stoppen</button>
       <div class="row" style="align-items:center;margin-bottom:12px">
@@ -278,6 +347,111 @@ function quiz(i, listen) {
   draw();
 }
 
+// ---------- Toontrainer ----------
+// Volgorde waarin tonen erbij komen: eerst de makkelijkste verschillen.
+const T_ORDER = [0, 2, 1, 5, 3, 4]; // ngang, sắc, huyền, nặng, hỏi, ngã
+const T_DESC = ['vlak', 'dalend', 'stijgend', 'laag, iets terug op', 'knik, dan hoog', 'kort, afgekapt'];
+const T_ICON = ['M4 12 L36 12', 'M4 9 C16 11 26 15 36 20', 'M4 14 C18 13 28 9 36 3',
+  'M4 11 C14 14 20 20 26 20 C30 20 33 18 36 16', 'M4 13 L15 15 M21 12 C26 9 31 5 36 3', 'M4 12 L20 19 M25 20 L28 20'];
+const toneIcon = (i, on = true) => `<svg class="ticon ${on ? 'on' : ''}" viewBox="0 0 40 24" aria-hidden="true"><path d="${T_ICON[i]}"/></svg>`;
+const tstate = () => load('vn.tones', { level: 2, hist: [] });
+
+function playSeq(list) { // [[tekst, stem, slot], ...] achter elkaar
+  if (!list.length) return;
+  const [t, v, slot] = list[0];
+  play(t, null, v, slot);
+  audio._done = () => { audio._done = null; setTimeout(() => playSeq(list.slice(1)), 350); };
+}
+
+function toneTrainer() {
+  let st = tstate();
+  let showFirst = load('vn.tones.show', st.level <= 2);
+  let q, answered = null, msg = '', timer;
+  const N = TONES.names, S = TONES.sets;
+  const hidden = document.createElement('div');
+
+  function newQ() {
+    clearTimeout(timer);
+    const active = T_ORDER.slice(0, st.level);
+    const ti = shuffle(active)[0];
+    // alleen opnames waarvan het toonlijntje bij de toon past
+    const pool = Object.keys(S).flatMap(base => Object.keys(VOICES)
+      .filter(v => AUDIO[S[base][ti]]?.[v]?.ok !== false).map(v => ({ base, v })));
+    const { base, v } = shuffle(pool.length ? pool : [{ base: 'ma', v: 'man' }])[0];
+    q = { base, ti, v, word: S[base][ti] };
+    answered = null; draw(); playQ();
+  }
+  const playQ = () => play(q.word, null, q.v, (showFirst || answered != null) ? document.getElementById('pitch') : hidden);
+
+  function draw() {
+    const active = T_ORDER.slice(0, st.level).sort();
+    const ok = answered === q.ti;
+    const hist = st.hist.slice(-10);
+    $app.innerHTML = `
+      <button class="back" id="bk">← Lessen</button>
+      <header><h1>Toontrainer</h1></header>
+      ${msg ? `<div class="levelup">${esc(msg)}</div>` : ''}
+      <div class="row" style="align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <span class="seg" style="flex:none">${[2, 3, 4, 5, 6].map(n => `<button data-l="${n}" class="${st.level === n ? 'on' : ''}">${n} tonen</button>`).join('')}</span>
+      </div>
+      <div class="card tq">
+        <div class="muted" style="font-size:14px">${answered == null ? 'Welke toon hoor je?' : ok ? 'Goed zo!' : 'Net niet.'}</div>
+        <button class="playbig" id="again" style="margin-top:8px" aria-label="Nog een keer">▶</button>
+        <div id="pitch" class="pitch big"></div>
+        ${answered != null ? `<div style="margin-top:6px">Het was <b style="font-size:20px">${esc(q.word)}</b> · ${esc(N[q.ti])}, ${T_DESC[q.ti]} <span class="muted" style="font-size:13px">(stem: ${esc(VOICES[q.v])})</span></div>` : ''}
+        <div class="dots">${Array.from({ length: 10 }, (_, k) => `<i class="${hist[k] === 1 ? 'g' : hist[k] === 0 ? 'r' : ''}"></i>`).join('')}</div>
+        <div class="muted" style="font-size:12px">8 van de 10 goed = er komt een toon bij</div>
+      </div>
+      <div class="topts">${active.map(i => `
+        <button class="card topt ${answered != null && i === q.ti ? 'right' : ''} ${answered === i && !ok ? 'wrong' : ''}" data-t="${i}" ${answered != null ? 'disabled' : ''}>
+          ${toneIcon(i)}<span><b>${esc(S[q.base][i])}</b><small>${esc(N[i])} · ${T_DESC[i]}</small></span></button>`).join('')}
+      </div>
+      ${answered != null && !ok ? `
+        <p class="center muted" style="margin:14px 0 0">Luister naar het verschil:</p>
+        <div class="contrast">
+          <button class="card" id="ca"><b>${esc(q.word)}</b> <small class="muted">(gehoord)</small><div id="pa" class="pitch big"></div></button>
+          <button class="card" id="cb"><b>${esc(S[q.base][answered])}</b> <small class="muted">(jouw keuze)</small><div id="pb" class="pitch big"></div></button>
+        </div>` : ''}
+      ${answered != null ? '<button class="btn primary block" id="nx" style="margin-top:14px">Volgende →</button>' : ''}
+      <p class="center" style="margin-top:14px"><label class="muted" style="font-size:14px"><input type="checkbox" id="sf" ${showFirst ? 'checked' : ''}> Lijntje meteen laten zien (makkelijker)</label></p>`;
+
+    document.getElementById('bk').onclick = () => { clearTimeout(timer); home(); };
+    document.getElementById('again').onclick = playQ;
+    document.getElementById('sf').onchange = e => { showFirst = e.target.checked; save('vn.tones.show', showFirst); };
+    $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st = { level: +b.dataset.l, hist: [] }; save('vn.tones', st); msg = ''; newQ(); });
+    $app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => answer(+b.dataset.t));
+    document.getElementById('nx')?.addEventListener('click', () => { msg = ''; newQ(); });
+    const pa = document.getElementById('pa'), pb = document.getElementById('pb');
+    if (pa) {
+      const chosen = S[q.base][answered];
+      document.getElementById('ca').onclick = () => play(q.word, null, q.v, pa);
+      document.getElementById('cb').onclick = () => play(chosen, null, q.v, pb);
+    }
+  }
+
+  function answer(i) {
+    answered = i;
+    const ok = i === q.ti;
+    st.hist = [...st.hist, ok ? 1 : 0].slice(-10);
+    if (st.hist.length >= 10 && st.hist.reduce((a, b) => a + b, 0) >= 8 && st.level < 6) {
+      const t = T_ORDER[st.level];
+      st = { level: st.level + 1, hist: [] };
+      msg = `🎉 Nieuwe toon erbij: ${S.ma[t]} (${N[t]}, ${T_DESC[t]})`;
+    }
+    save('vn.tones', st);
+    draw();
+    const p = pitchOf(q.word, q.v);
+    document.getElementById('pitch').innerHTML = pitchSvg(p);
+    if (ok) {
+      if (!msg) timer = setTimeout(newQ, 1600);
+    } else {
+      const chosen = S[q.base][i];
+      playSeq([[q.word, q.v, document.getElementById('pa')], [chosen, q.v, document.getElementById('pb')]]);
+    }
+  }
+  newQ();
+}
+
 function finish(text, emoji, next) {
   $app.innerHTML = `<div class="card done"><div class="big">${emoji}</div><h2>Giỏi lắm!</h2>
     <p class="muted">Goed gedaan! ${esc(text)}.</p>
@@ -305,7 +479,8 @@ function setup() {
         </div>
         <div class="setting">
           <label>Stem</label>
-          <span class="seg"><button data-v="vrouw" class="${s.voice === 'vrouw' ? 'on' : ''}">Vrouw (Hoài My)</button><button data-v="man" class="${s.voice === 'man' ? 'on' : ''}">Man (Nam Minh)</button></span>
+          <span class="seg wrap">${Object.entries(VOICES).map(([k, l]) => `<button data-v="${k}" class="${(VOICES[s.voice] ? s.voice : 'vrouw') === k ? 'on' : ''}">${l}</button>`).join('')}</span>
+          <p>De toontrainer gebruikt alle drie de stemmen door elkaar. Zo leer je de toon herkennen, niet alleen die ene stem.</p>
         </div>
         <div class="setting">
           <label>Snelheid</label>

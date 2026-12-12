@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welke stem spreekt de tonen het best?</title>
+<meta name="claude:search" content="Luisterpagina om Vietnamese computerstemmen te vergelijken op de zes tonen van het Hanoi-dialect. Je tikt per stem de tonen ma, mà, má, mả, mã en mạ en een paar zinnen aan en markeert je favorieten met een ster. Bovenaan staat een diagram van de toonvormen; daaronder kaarten per stem met een meetoordeel.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#17120f);--card:light-dark(#fff,#221b17);--ink:light-dark(#2b2420,#f1e9e2);--muted:light-dark(#7a6f66,#b0a49a);--line:light-dark(#ece4d9,#3a302a);--red:#c0281f;--gold:#e0a91f;--green:light-dark(#2e7d4f,#6fcf97);--soft:light-dark(#fbe9e7,#3a1e1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.08;margin:6px 0 8px}
+h2{font-size:20px;margin:28px 0 10px}
+p{margin:0 0 10px;max-width:68ch}
+.muted{color:var(--muted)}
+.hero{background:var(--red);color:#fff;border-radius:20px;padding:18px 18px 10px;margin:14px 0 18px}
+.hero svg{width:100%;height:auto;display:block}
+.hero p{color:#fde9e6;font-size:15px}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;min-height:44px;padding:8px 12px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.head b{font-size:18px;flex:1}
+.badge{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--line)}
+.badge.goed{background:light-dark(#e3f2e8,#1d3527);color:var(--green)}
+.badge.zwak{background:var(--soft);color:var(--red)}
+.tones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.tones button{font-size:19px;font-weight:700;padding:8px 0}
+.phr{display:flex;flex-wrap:wrap;gap:6px}
+.phr button{font-size:14px}
+.star{font-size:20px;width:44px;padding:0}
+.star.on{background:var(--gold);border-color:var(--gold);color:#2b2420}
+.all{font-weight:600}
+.pick{position:sticky;bottom:10px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 16px;margin-top:20px;font-size:15px}
+.human .tones button:disabled{opacity:.3}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Welke stem spreekt de tonen het best?</h1>
+<p class="muted">Tik op een toon om hem te horen, of op <b>▶ Alle 6</b> om ze achter elkaar te horen. Geef de stemmen die je het duidelijkst vindt een ster.</p>
+
+<div class="hero">
+<svg viewBox="0 0 640 210" role="img" aria-label="Toonvormen van het Hanoi-dialect">
+ <g stroke="rgba(255,255,255,.25)" stroke-width="1"><line x1="0" y1="30" x2="640" y2="30"/><line x1="0" y1="80" x2="640" y2="80"/><line x1="0" y1="130" x2="640" y2="130"/></g>
+ <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 80 L90 80" stroke="#fff"/>
+  <path d="M120 90 C150 100 170 120 195 135" stroke="#ffd2cc"/>
+  <path d="M225 85 C250 80 270 50 300 25" stroke="#ffcd00"/>
+  <path d="M330 90 C350 110 370 135 385 130 C395 125 400 115 405 112" stroke="#ffe7a3"/>
+  <path d="M435 85 L460 92" stroke="#fff"/><path d="M472 78 C485 60 495 35 510 22" stroke="#fff" stroke-dasharray="2 0"/>
+  <path d="M540 95 C555 110 565 125 575 130" stroke="#ffd2cc"/><path d="M584 130 L590 130" stroke="#ffd2cc"/>
+ </g>
+ <g fill="#fff" font-size="20" font-weight="700" text-anchor="middle">
+  <text x="52" y="180">ma</text><text x="158" y="180">mà</text><text x="262" y="180">má</text><text x="368" y="180">mả</text><text x="472" y="180">mã</text><text x="565" y="180">mạ</text>
+ </g>
+ <g fill="#fde9e6" font-size="13" text-anchor="middle">
+  <text x="52" y="200">vlak</text><text x="158" y="200">dalend</text><text x="262" y="200">stijgend</text><text x="368" y="200">laag, terug op</text><text x="472" y="200">knik, dan hoog</text><text x="565" y="200">kort, afgekapt</text>
+ </g>
+</svg>
+<p>De zes tonen van het Hanoi-dialect. De lastigste zijn <b>mã</b> (breuk in de stem en hoog eindigen) en <b>mạ</b> (kort en abrupt). Daar verschillen de stemmen het meest.</p>
+</div>
+
+<h2>Echte mensen (ter vergelijking)</h2>
+<p class="muted">Opnames van vrijwilligers (Wikimedia, CC0). Uit welke regio ze komen weten we niet, en er is geen complete set.</p>
+<div id="human"></div>
+
+<h2>Computerstemmen</h2>
+<p class="muted">Het oordeel komt uit een meting van het toonverloop. Bovenaan staan de stemmen die de tonen volgens de meting het best treffen. Je eigen oren beslissen.</p>
+<div id="voices"></div>
+
+<div class="pick" id="pick">Nog geen favorieten gekozen.</div>
+</main>
+
+<script>
+{
+const D = __DATA__;
+const audio = new Audio();
+let queue = [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let stars = {};
+try { stars = JSON.parse(localStorage.getItem('vn.compare.stars')) || {}; } catch {}
+
+function play(src, btn) {
+  queue = [];
+  start(src, btn);
+}
+function start(src, btn) {
+  document.querySelectorAll('button.on:not(.star)').forEach(b => b.classList.remove('on'));
+  if (!src) return;
+  btn?.classList.add('on');
+  audio.src = src;
+  audio.onended = () => { btn?.classList.remove('on'); const n = queue.shift(); if (n) setTimeout(() => start(n[0], n[1]), 350); };
+  audio.play().catch(() => btn?.classList.remove('on'));
+}
+
+const tonesHtml = (files, i) => D.tones.map(t => `<button data-src="${esc(files[t] || '')}" ${files[t] ? '' : 'disabled'}>${t}</button>`).join('');
+
+document.getElementById('human').innerHTML = `<div class="card human"><div class="tones">${tonesHtml(D.human)}</div></div>`;
+document.getElementById('voices').innerHTML = D.voices.map((v, i) => `
+  <div class="card" data-i="${i}">
+    <div class="head">
+      <b>${esc(v.name)}</b>
+      <span class="badge ${esc(v.verdict.split(' ')[0])}">tonen: ${esc(v.verdict)}</span>
+      <span class="muted" style="font-size:13px">${esc(v.sex)}</span>
+      <button class="all">▶ Alle 6</button>
+      <button class="star ${stars[v.name] ? 'on' : ''}" aria-label="Favoriet">★</button>
+    </div>
+    <div class="tones">${tonesHtml(v.files)}</div>
+    <div class="phr">${D.phrases.map(p => v.files[p] ? `<button data-src="${esc(v.files[p])}">${esc(p)}</button>` : '').join('')}</div>
+  </div>`).join('');
+
+document.body.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.src) return play(b.dataset.src, b);
+  const card = b.closest('.card[data-i]'); if (!card) return;
+  const v = D.voices[+card.dataset.i];
+  if (b.classList.contains('all')) {
+    const btns = [...card.querySelectorAll('.tones button')];
+    queue = btns.slice(1).map(x => [x.dataset.src, x]);
+    start(btns[0].dataset.src, btns[0]);
+  } else if (b.classList.contains('star')) {
+    stars[v.name] = !stars[v.name]; b.classList.toggle('on', stars[v.name]);
+    try { localStorage.setItem('vn.compare.stars', JSON.stringify(stars)); } catch {}
+    showPick();
+  }
+});
+function showPick() {
+  const p = Object.keys(stars).filter(k => stars[k]);
+  document.getElementById('pick').innerHTML = p.length
+    ? `Jouw favorieten: <b>${p.map(esc).join(', ')}</b>. Laat Claude weten welke je kiest.`
+    : 'Nog geen favorieten gekozen.';
+}
+showPick();
+}
+</script>
+</body>
+</html>
