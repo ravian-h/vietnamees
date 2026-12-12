@@ -52,19 +52,23 @@ def f0_track(x, sr):
     """Toonhoogte (Hz) per 20 ms, None waar geen stem klinkt."""
     x = x / (np.abs(x).max() or 1)
     win, hop = int(sr * .04), int(sr * .02)
-    out = []
+    out, rms = [], []
     for s in range(0, len(x) - win, hop):
         w = x[s:s + win]
-        if np.sqrt((w ** 2).mean()) < 0.04:
+        r = float(np.sqrt((w ** 2).mean())); rms.append(r)
+        if r < 0.04:
             out.append(None); continue
         w = w - w.mean()
         ac = np.correlate(w, w, "full")[win - 1:]
         lo, hi = sr // 400, sr // 70
         lag = lo + int(np.argmax(ac[lo:hi]))
         out.append(sr / lag if ac[lag] / (ac[0] or 1) > .5 else None)
-    # stilte aan begin en eind weg
-    while out and out[0] is None: out.pop(0)
-    while out and out[-1] is None: out.pop()
+    # zacht aan- en uitklinken weg: dat is geen toon, maar de stem die wegsterft
+    top = max(rms) if rms else 0
+    while out and (out[-1] is None or rms[len(out) - 1] < 0.3 * top): out.pop()
+    k = 0
+    while k < len(out) and (out[k] is None or rms[k] < 0.15 * top): k += 1
+    out = out[k:]
     # uitschieters (octaaffouten) weg: meer dan 7 halve tonen van de buren
     for i in range(1, len(out) - 1):
         a, b, c = out[i - 1], out[i], out[i + 1]
@@ -98,8 +102,42 @@ def tone_score(ti, track, ref):
             length <= 14 and slope <= 0.5 and mean <= 1)
 
 
+CACHE_VERSION = 2  # ophogen als f0_track verandert: dan worden alle lijntjes opnieuw gemeten
+
+_tts = None
+def tts():
+    global _tts
+    if _tts is None:
+        from zerotts import ZeroTTS
+        _tts = ZeroTTS.from_pretrained("zeroweight-ai/ZeroTTS")
+    return _tts
+
+
+def synth(vkey, text, tries=6):
+    """Maak een opname; probeer opnieuw als er een los klankje of iets raars in zit."""
+    from audio_check import artifact
+    say = text if text[-1] in ".?!" else text + "."
+    for i in range(tries):
+        tmp = AUDIO / f"_tmp_{vkey}.wav"
+        tts().save_audio(tts().synthesize(say, voice=VOICES[vkey]), str(tmp))
+        x, sr = sf.read(str(tmp)); tmp.unlink()
+        if x.ndim > 1: x = x.mean(1)
+        why = artifact(x, sr, text)
+        if not why:
+            return x, sr
+        print(f"  opnieuw: {text} ({vkey}): {why}")
+    return x, sr
+
+
+def save_mp3(fn, x, sr):
+    buf = io.BytesIO(); sf.write(buf, x, sr, format="MP3")
+    (AUDIO / fn).write_bytes(buf.getvalue())
+
+
 def main():
-    from zerotts import ZeroTTS
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from audio_check import artifact
 
     data = json.loads((ROOT / "lessons.json").read_text(encoding="utf-8"))
     AUDIO.mkdir(parents=True, exist_ok=True)
@@ -112,21 +150,39 @@ def main():
 
     todo = [(v, t) for v in VOICES for t in texts if not (AUDIO / filename(v, t)).exists() or filename(v, t) not in cache]
     print(f"{len(texts)} zinnen/woorden, {len(todo)} nieuwe audiobestanden te maken...")
+    for n, (vkey, text) in enumerate(todo, 1):
+        fn = filename(vkey, text)
+        x, sr = synth(vkey, text)
+        save_mp3(fn, x, sr)
+        cache[fn] = f0_track(x, sr)
+        cache.setdefault("_checked", []).append(fn)
+        if n % 25 == 0: print(f"  {n}/{len(todo)}")
     if todo:
-        tts = ZeroTTS.from_pretrained("zeroweight-ai/ZeroTTS")
-        for n, (vkey, text) in enumerate(todo, 1):
-            fn = filename(vkey, text)
-            say = text if text[-1] in ".?!" else text + "."
-            audio = tts.synthesize(say, voice=VOICES[vkey])
-            tmp = AUDIO / (fn + ".wav")
-            tts.save_audio(audio, str(tmp))
-            x, sr = sf.read(str(tmp)); tmp.unlink()
-            if x.ndim > 1: x = x.mean(1)
-            buf = io.BytesIO(); sf.write(buf, x, sr, format="MP3")
-            (AUDIO / fn).write_bytes(buf.getvalue())
-            cache[fn] = f0_track(x, sr)
-            if n % 25 == 0: print(f"  {n}/{len(todo)}")
         cache_path.write_text(json.dumps(cache), encoding="utf-8")
+
+    # Bestaande opnames controleren op losse klankjes (eenmalig per bestand) en
+    # lijntjes opnieuw meten als de meetmethode veranderd is.
+    remeasure = cache.get("_ver") != CACHE_VERSION
+    checked = set(cache.get("_checked", []))
+    tone_words = {t for s in TONE_SETS.values() for t in s}
+    for vkey in VOICES:
+        for t in texts:
+            fn = filename(vkey, t)
+            if fn in checked and not remeasure:
+                continue
+            x, sr = sf.read(str(AUDIO / fn))
+            if x.ndim > 1: x = x.mean(1)
+            if fn not in checked and artifact(x, sr, t):
+                print(f"  fout gevonden in {t} ({vkey}): {artifact(x, sr, t)}")
+                x, sr = synth(vkey, t)
+                save_mp3(fn, x, sr)
+                cache.get("_tone_ok", {}).pop(fn, None)   # toon opnieuw beoordelen
+            cache[fn] = f0_track(x, sr)
+            checked.add(fn)
+    if remeasure:
+        cache["_tone_ok"] = {}
+    cache["_checked"], cache["_ver"] = sorted(checked), CACHE_VERSION
+    cache_path.write_text(json.dumps(cache), encoding="utf-8")
 
     # referentietoonhoogte per stem = mediaan van alle stemhebbende frames
     ref = {}
@@ -136,7 +192,6 @@ def main():
 
     # Toontrainer: per toonwoord de beste van meerdere pogingen houden
     tone_ok = cache.setdefault("_tone_ok", {})
-    tts = None
     for base, words in TONE_SETS.items():
         for ti, word in enumerate(words):
             for vkey in VOICES:
@@ -146,22 +201,14 @@ def main():
                 best = (tone_score(ti, cache[fn], ref[vkey]), None, cache[fn])
                 tries = 0
                 while not best[0][1] and tries < 8:
-                    if tts is None:
-                        from zerotts import ZeroTTS
-                        tts = ZeroTTS.from_pretrained("zeroweight-ai/ZeroTTS")
                     tries += 1
-                    tmp = AUDIO / (fn + ".try.wav")
-                    tts.save_audio(tts.synthesize(word + ".", voice=VOICES[vkey]), str(tmp))
-                    x, sr = sf.read(str(tmp)); tmp.unlink()
-                    if x.ndim > 1: x = x.mean(1)
+                    x, sr = synth(vkey, word)
                     tr = f0_track(x, sr)
-                    sc = tone_score(ti, tr, ref[vkey])
+                    sc = (-99, False) if artifact(x, sr, word) else tone_score(ti, tr, ref[vkey])
                     if sc[0] > best[0][0]:
                         best = (sc, (x, sr), tr)
                 if best[1] is not None:
-                    x, sr = best[1]
-                    buf = io.BytesIO(); sf.write(buf, x, sr, format="MP3")
-                    (AUDIO / fn).write_bytes(buf.getvalue())
+                    save_mp3(fn, *best[1])
                     cache[fn] = best[2]
                 tone_ok[fn] = bool(best[0][1])
                 print(f"  toon {word} ({vkey}): {'ok' if best[0][1] else 'NIET ok'} na {tries} extra pogingen")
