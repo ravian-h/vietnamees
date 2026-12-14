@@ -167,8 +167,17 @@
   details.cheat { margin: 18px 0; }
   details.cheat summary { font-weight: 800; cursor: pointer; padding: 6px 0; }
   details.cheat .card { margin-top: 8px; }
-  .more { display: flex; gap: 8px; margin: 10px 0 100px; }
-  .more .btn { flex: 1; padding: 10px; font-size: 14px; }
+  .more { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 100px; }
+  .more .btn { flex: 1 1 28%; min-width: 0; padding: 10px 6px; font-size: 14px; }
+  html, body { overflow-x: clip; }
+  .tones { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .tc { font-size: 12px; border-radius: 10px; padding: 1px 8px; background: #f1f3f5; color: #495057; white-space: nowrap; }
+  .tc b { font-weight: 700; }
+  .tc.t0 { background: #e7f5ff; color: #1864ab; } .tc.t1 { background: #f3f0ff; color: #5f3dc4; }
+  .tc.t2 { background: #fff4e6; color: #d9480f; } .tc.t3 { background: #e6fcf5; color: #087f5b; }
+  .tc.t4 { background: #fff0f6; color: #a61e4d; } .tc.t5 { background: #f8f0e3; color: #7c5a17; }
+  .learn .tones { justify-content: center; margin: 8px 0 2px; }
+  .learn .tc { font-size: 14px; padding: 3px 10px; }
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
   .overlay > .card { max-width: 560px; width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .stats { display: flex; justify-content: center; gap: 22px; margin: 10px 0 18px; }
@@ -417,13 +426,16 @@ function home() {
     </div>`;
   $app.querySelectorAll('.pl').forEach(b => b.onclick = () => {
     const i = +b.dataset.l;
-    if (!unlocked(i) && !confirm(`Les ${i} gaat open als je les ${i - 1} hebt afgerond. Toch openen?`)) return;
+    if (!unlocked(i)) {
+      if (!confirm(`Les ${i} gaat open als je les ${i - 1} hebt afgerond. Toch openen?`)) return;
+      save('vn.opened', [...new Set([...load('vn.opened', []), LESSONS[i].id])]); // blijft open
+    }
     lesson(i);
   });
 }
-// het pad: een les gaat open als de vorige af is (les 0 en 1 zijn meteen open)
+// het pad: een les gaat open als de vorige af is, of als je hem zelf hebt opengezet
 const lessonDone = l => partsDone(l.id) >= lessonParts(l).length;
-const unlocked = i => i <= 1 || lessonDone(LESSONS[i - 1]);
+const unlocked = i => i === 0 || lessonDone(LESSONS[i - 1]) || load('vn.opened', []).includes(LESSONS[i].id);
 const curLesson = () => { const i = LESSONS.findIndex(l => !lessonDone(l)); return i < 0 ? LESSONS.length - 1 : i; };
 
 // ---------- woorden ----------
@@ -467,6 +479,7 @@ function bindWords(root, it) {
     const info = wordInfo(it.tok[+b.dataset.k]);
     pop.hidden = false;
     pop.innerHTML = `<div style="flex:1"><div class="ww">${esc(info.w)}</div><div><b>${esc(info.g)}</b></div>
+      ${toneChips(info.w)}
       ${info.l ? `<div class="wn">letterlijk: ${esc(info.l)}</div>` : ''}
       ${info.n ? `<div class="wn">${esc(info.n)}</div>` : ''}</div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="pitch"></div>${playPair('wp', false).replace('class="pair"', 'class="pair small"')}</div>`;
@@ -480,6 +493,13 @@ const multi = it => realToks(it).length >= 2 && !(it.tok || []).some(t => !t.k);
 // toon van een lettergreep uit het toonteken (0 ngang, 1 huyền, 2 sắc, 3 hỏi, 4 ngã, 5 nặng)
 const TONE_MARK = { '̀': 1, '́': 2, '̉': 3, '̃': 4, '̣': 5 };
 const toneOfSyl = s => { for (const c of s.normalize('NFD')) if (TONE_MARK[c]) return TONE_MARK[c]; return 0; };
+// toon per lettergreep als gekleurd labeltje, los van de betekenis
+const TONE_INFO = [['ngang', '→', 'vlak'], ['huyền', '↘', 'laag dalend'], ['sắc', '↗', 'stijgend'], ['hỏi', '↘↗', 'zakt, komt terug'], ['ngã', '↗', 'knik, stijgend'], ['nặng', '↓', 'kort, laag']];
+function toneChips(text) {
+  const syl = fill(text).toLowerCase().split(/\s+/).map(s => s.replace(/[.,?!…]/g, '')).filter(Boolean);
+  return `<div class="tones">${syl.map(s => { const t = toneOfSyl(s), [n, a, d] = TONE_INFO[t];
+    return `<span class="tc t${t}" title="${d}">${esc(s)} <b>${a} ${n}</b></span>`; }).join('')}</div>`;
+}
 // los woord met minstens één opname waarvan de toon gecontroleerd klopt
 const toneOk = it => !/\s/.test(vi(it.vi).trim()) && Object.values(AUDIO[vi(it.vi)] || {}).some(e => e.ok);
 
@@ -576,6 +596,7 @@ function lesson(i) {
         <div class="card item" data-j="${j}" role="button" tabindex="0">
           <span class="play">▶</span>
           <span class="txt"><div class="vi">${esc(vi(it.vi))}</div><div class="nl">${esc(it.nl)}</div>
+          ${toneChips(it.vi)}
           ${showLit(it) ? `<div class="lit">${literal(it)}</div>` : ''}
           ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}</span>
           <span class="pitch"></span>
@@ -865,6 +886,7 @@ function introStep(it) {
         <div class="sent">${sentHtml(it)}</div>
         ${showLit(it) ? `<div class="lit">woord voor woord: ${literal(it)}</div>` : ''}
         <div class="nl">${esc(it.nl)}</div>
+        ${toneChips(it.vi)}
         ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
         <div id="pitch" class="pitch big"></div>
         ${playPair('pl')}
