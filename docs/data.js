@@ -7,8 +7,8 @@ window.LESSONS = [
   "items": [
    {
     "vi": "a",
-    "nl": "a · zoals in 'bad'",
-    "note": "Een open, lange a.",
+    "nl": "a · aa, zoals in 'raam'",
+    "note": "Open en lang. Een korte a schrijf je als ă.",
     "tok": [
      {
       "w": "a",
@@ -40,8 +40,8 @@ window.LESSONS = [
    },
    {
     "vi": "e",
-    "nl": "e · open e, zoals in 'pet'",
-    "note": "Open en wat langer dan in het Nederlands.",
+    "nl": "e · open è, zoals in 'crème'",
+    "note": "Open zoals in 'pet', maar lang aangehouden.",
     "tok": [
      {
       "w": "e",
@@ -84,8 +84,8 @@ window.LESSONS = [
    },
    {
     "vi": "o",
-    "nl": "o · open o, zoals in 'pot'",
-    "note": "Maar langer aangehouden dan in 'pot'.",
+    "nl": "o · open o, lang, zoals in 'zorg'",
+    "note": "Open zoals in 'pot', maar lang aangehouden.",
     "tok": [
      {
       "w": "o",
@@ -106,8 +106,8 @@ window.LESSONS = [
    },
    {
     "vi": "ơ",
-    "nl": "ơ · 'uh', zoals in 'de'",
-    "note": "Zoals de e in 'de', maar lang aangehouden.",
+    "nl": "ơ · lange 'uh'",
+    "note": "Zoals de e in 'de', maar lang aangehouden: 'uuh'.",
     "tok": [
      {
       "w": "ơ",
