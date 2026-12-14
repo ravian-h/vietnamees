@@ -1351,9 +1351,11 @@ function sessionDone(stats, [label, next], back) {
     <div class="stats"><span><b>${stats.first}</b><span class="muted">oefeningen</span></span><span><b>${pct}%</b><span class="muted">in één keer goed</span></span></div>
     ${goalHtml()}
     <button class="btn primary block" id="nx">${esc(label)}</button>
+    ${todayMin() < goalMin() && allItems().some(it => srs[it.id]) ? `<button class="btn block" id="more" style="margin-top:10px">🔁 Nog ${goalMin() - todayMin()} min tot je dagdoel: snel herhalen</button>` : ''}
     <p class="center"><button class="muted" id="bk2" style="font-size:14px;text-decoration:underline">Terug</button></p></div>`;
   document.getElementById('nx').onclick = next;
   document.getElementById('bk2').onclick = back;
+  document.getElementById('more')?.addEventListener('click', review);
 }
 
 let SESSION = { miss: {}, inject() {} };
