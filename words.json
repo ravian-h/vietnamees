@@ -562,10 +562,6 @@
       "g": "n (letter)",
       "n": "Zo spreek je de letter uit als je het alfabet opzegt."
     },
-    "pờ": {
-      "g": "p (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
     "tờ": {
       "g": "t (letter)",
       "n": "Zo spreek je de letter uit als je het alfabet opzegt."
@@ -601,8 +597,28 @@
     "nghe": {
       "g": "horen / luisteren"
     },
-    "ly": {
-      "g": "glas (om uit te drinken)"
+    "bé": {
+      "g": "klein"
+    },
+    "sách": {
+      "g": "boek"
+    },
+    "bia": {
+      "g": "bier"
+    },
+    "mưa": {
+      "g": "regen"
+    },
+    "mua": {
+      "g": "kopen"
+    },
+    "này": {
+      "g": "dit / deze",
+      "n": "Dit, deze. Staat ná het ding: cái này = dit (ding)."
+    },
+    "ơi": {
+      "g": "hé! (roepen)",
+      "n": "Roepwoordje na een naam of aanspreekwoord: Em ơi! = Hé, schat! Ook: Ja? als iemand jou roept."
     }
   }
 }

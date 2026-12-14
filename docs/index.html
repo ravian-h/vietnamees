@@ -177,6 +177,7 @@
   .tc.t2 { background: #fff4e6; color: #d9480f; } .tc.t3 { background: #e6fcf5; color: #087f5b; }
   .tc.t4 { background: #fff0f6; color: #a61e4d; } .tc.t5 { background: #f8f0e3; color: #7c5a17; }
   .learn .tones { justify-content: center; margin: 8px 0 2px; }
+  .peek { filter: blur(9px); opacity: .5; transition: filter .4s, opacity .4s; }
   .learn .tc { font-size: 14px; padding: 3px 10px; }
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
   .overlay > .card { max-width: 560px; width: 100%; border-radius: 16px 16px 0 0; max-height: 85vh; overflow: auto; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -632,7 +633,8 @@ function startPart(i, p) {
   const steps = [];
   let group = [];
   if (!settings.skipIntro) steps.push(partIntroStep(l, p, items));
-  const flush = () => { group.forEach(it => steps.push(exStep(it, multi(it) ? 'build' : 'vi'))); group = []; };
+  // klanklessen: meteen luisteren (hoor en kies wat je hoort), andere lessen: lezen en begrijpen
+  const flush = () => { group.forEach(it => steps.push(exStep(it, multi(it) ? 'build' : l.klank ? 'listen' : 'vi'))); group = []; };
   items.forEach(it => {
     (l.tips || []).filter(t => t.before === itemIdx(it)).forEach(t => steps.push(tipStep(t)));
     steps.push(introStep(it));
@@ -659,6 +661,7 @@ function startPart(i, p) {
 
 // Oefentype voor de mix: zinnen → luisteren-en-bouwen of gat invullen; losse woorden → luisteren, vertalen of toon
 function mixType(it, withBuild) {
+  if (it.lesson.klank && !multi(it)) return shuffle(['listen', 'listen', toneOk(it) ? 'tone' : 'listen', 'nl'])[0];
   if (multi(it)) return shuffle([...(realToks(it).length >= 3 ? ['hear', 'gap'] : ['gap', 'nl']), ...(withBuild ? ['build'] : [])])[0];
   return shuffle(['listen', 'nl', ...(withBuild ? ['vi'] : []), ...(toneOk(it) ? ['tone'] : [])])[0];
 }
@@ -898,6 +901,14 @@ function introStep(it) {
     const pl = bindPair(st, 'pl', it.vi);
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
     play(it.vi, pl);
+    // klanklessen: eerst horen, dan zien
+    if (it.lesson.klank) {
+      const hide = st.querySelectorAll('.learn .sent, .learn .nl, .learn .tones, .learn .note');
+      hide.forEach(e => e.classList.add('peek'));
+      const show = () => hide.forEach(e => e.classList.remove('peek'));
+      st.querySelector('.learn').addEventListener('click', show, { once: true });
+      setTimeout(show, 1800);
+    }
   } };
 }
 
@@ -1092,7 +1103,9 @@ function exStep(it, type) {
     }
     // meerkeuze: eerst kiezen (mag je nog wisselen), dan controleren
     const pool = lessonItems(it.lesson).length >= 4 ? lessonItems(it.lesson) : allItems();
-    const others = shuffle(pool.filter(o => o.id !== it.id && vi(o.vi) !== vi(it.vi) && o.nl !== it.nl)).slice(0, 3);
+    // in Hà Nội klinken d/r en s/x hetzelfde: nooit samen als keuze
+    const SAME = [['dờ', 'rờ'], ['sờ', 'xờ']], same = (a, b) => SAME.some(g => g.includes(a) && g.includes(b));
+    const others = shuffle(pool.filter(o => o.id !== it.id && vi(o.vi) !== vi(it.vi) && o.nl !== it.nl && !same(o.vi, it.vi))).slice(0, 3);
     const opts = shuffle([it, ...others]);
     const ask = { vi: 'Wat betekent dit?', nl: 'Hoe zeg je dit in het Vietnamees?', listen: 'Wat hoor je?' }[type];
     const prompt = type === 'vi' ? `<div class="prompt" style="margin-bottom:10px">${esc(vi(it.vi))}</div>${playPair('rep')}`
@@ -1103,7 +1116,9 @@ function exStep(it, type) {
       ${checkBar}`;
     const chk = st.querySelector('#chk');
     let sel = null;
-    if (type !== 'nl') play(it.vi, bindPair(st, 'rep', it.vi));
+    // luisteren: steeds een andere stem, zodat je de klank leert en niet één stem
+    const lv = type === 'listen' ? shuffle(Object.keys(VOICES).filter(x => AUDIO[vi(it.vi)]?.[x]))[0] || voice() : voice();
+    if (type !== 'nl') play(it.vi, bindPair(st, 'rep', it.vi), lv);
     st.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (result) return;
       sel = +b.dataset.k;
@@ -1115,7 +1130,7 @@ function exStep(it, type) {
       st.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k].id === it.id) x.classList.add('right'); });
       if (!ok) st.querySelector(`.opt[data-k="${sel}"]`).classList.add('wrong');
       chk.parentNode.parentNode.remove();
-      feedback(ok);
+      feedback(ok, lv);
     };
   } };
 }

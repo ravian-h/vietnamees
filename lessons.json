@@ -2,25 +2,25 @@
   "_uitleg": "Bronbestand met alle lessen, in volgorde. Elke les draait om één regel (de tip). {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander aanspreekt. Tip-voorbeelden: [vi, nl, vakjes]; vakjes = één label per woord (wie tijd doet wat hoe tal vraag niet beleefd). pattern = patroon-oefening. dialog = mini-gesprek: ['a', zin, nl] = de ander, ['me', [goed, fout, fout], nl] = jij kiest. Na een wijziging: draai 'python build.py'.",
   "lessons": [
     {
-      "id": "alfabet1",
-      "title": "Alfabet: de klinkers",
+      "id": "klank0",
+      "title": "Klinkers & drie tonen",
       "emoji": "🔤",
-      "intro": "Eerst het alfabet. Vietnamees schrijft met 29 letters: het gewone alfabet zonder f, j, w en z, plus 7 letters met een hoedje, haakje of streepje (ă â đ ê ô ơ ư). Het goede nieuws: je spreekt bijna altijd uit wat er staat. In deze les de 12 klinkers, elk met één vaste klank.",
+      "klank": true,
+      "intro": "Vietnamees schrijft met 29 letters: het gewone alfabet zonder f, j, w en z, plus 7 letters met een hoedje, haakje of streepje. Je spreekt bijna altijd uit wat er staat. Je begint zoals Vietnamese kinderen: met de klinkers, en meteen de eerste tonen. Luister eerst, kijk daarna.",
       "items": [
         {
           "vi": "a",
           "nl": "a · aa, zoals in 'raam'",
-          "note": "Open en lang. Een korte a schrijf je als ă."
+          "note": "Open en lang."
         },
         {
-          "vi": "ăn",
-          "nl": "ă · korte a (ăn = eten)",
-          "note": "ă staat nooit alleen. Kort en afgekapt, zoals de a in 'kat'."
+          "vi": "i",
+          "nl": "i · ie, zoals in 'zien'"
         },
         {
-          "vi": "vâng",
-          "nl": "â · korte 'uh' (vâng = ja)",
-          "note": "â staat ook nooit alleen: een korte, doffe 'uh'."
+          "vi": "u",
+          "nl": "u · oe, zoals in 'boek'",
+          "note": "Altijd 'oe', nooit de Nederlandse u."
         },
         {
           "vi": "e",
@@ -30,17 +30,7 @@
         {
           "vi": "ê",
           "nl": "ê · ee, zoals in 'mee'",
-          "note": "Gesloten e, maar zonder 'j' erachter."
-        },
-        {
-          "vi": "i",
-          "nl": "i · ie, zoals in 'zien'",
-          "note": "Heet 'i ngắn': korte i."
-        },
-        {
-          "vi": "ly",
-          "nl": "y · ook ie (ly = glas)",
-          "note": "Klinkt precies als i. Alleen staat y vaak aan het eind van een woord."
+          "note": "Een hoedje maakt er een andere letter van. Gesloten, zonder 'j' erachter."
         },
         {
           "vi": "o",
@@ -50,69 +40,77 @@
         {
           "vi": "ô",
           "nl": "ô · oo, zoals in 'boot'",
-          "note": "Gesloten o, zonder 'w' erachter."
+          "note": "Gesloten, zonder 'w' erachter."
         },
         {
           "vi": "ơ",
           "nl": "ơ · lange 'uh'",
-          "note": "Zoals de e in 'de', maar lang aangehouden: 'uuh'."
-        },
-        {
-          "vi": "u",
-          "nl": "u · oe, zoals in 'boek'",
-          "note": "Let op: de Vietnamese u is altijd 'oe', nooit de Nederlandse u."
+          "note": "Zoals de e in 'de', maar lang aangehouden. Lippen niet ronden."
         },
         {
           "vi": "ư",
           "nl": "ư · oe met gespreide lippen",
           "note": "Zeg 'oe' en glimlach erbij. Die klank kent het Nederlands niet."
+        },
+        {
+          "vi": "ba",
+          "nl": "drie",
+          "note": "Ngang: geen teken. Vlak en middelhoog."
+        },
+        {
+          "vi": "bà",
+          "nl": "oma",
+          "note": "Huyền ( ` ): laag en rustig dalend. Spel zoals kinderen: bờ + a + huyền = bà."
+        },
+        {
+          "vi": "bé",
+          "nl": "klein",
+          "note": "Sắc ( ´ ): stijgt naar hoog, met wat spanning."
         }
       ],
       "tips": [
         {
-          "before": 1,
+          "before": 9,
           "items": [
-            1,
-            2,
-            4,
-            8,
             9,
+            10,
             11
           ],
-          "title": "Een hoedje maakt een nieuwe letter",
-          "text": "Een hoedje of haakje is géén toon: het maakt er een andere letter van, met een eigen klank. **a ă â** · **e ê** · **o ô ơ** · **u ư** zijn allemaal aparte letters. De tonen leer je later: dat zijn de streepjes en het puntje dat er nóg bij kan komen.",
+          "title": "Medeklinker + klinker + toon",
+          "text": "Vietnamese kinderen spellen zo: **bờ + a = ba**, **bờ + a + huyền = bà**, **bờ + e + sắc = bé**. Het tekentje bij de klinker is de toon. Geen teken = **ngang** (vlak). **à** = **huyền** (laag, dalend). **á** = **sắc** (stijgend). Een hoedje (ê, ô, ơ) is géén toon: dat maakt een andere klinker.",
           "ex": [
             [
-              "ăn",
-              "eten (ă)"
+              "ba",
+              "drie (vlak)"
             ],
             [
-              "vâng",
-              "ja (â)"
+              "bà",
+              "oma (laag, dalend)"
             ],
             [
-              "cơm",
-              "rijst (ơ)"
+              "bé",
+              "klein (stijgend)"
             ]
           ],
           "q": {
-            "ask": "Welke klinker heeft geen Nederlandse klank?",
+            "ask": "Welk woord heeft een stijgende toon?",
             "opts": [
-              "ư",
-              "ô",
-              "ê"
+              "bé",
+              "bà",
+              "ba"
             ],
             "ok": 0,
-            "why": "Ô klinkt als in 'boot' en ê als in 'mee'. Ư is een 'oe' met gespreide lippen: nieuw voor Nederlanders."
+            "why": "Het streepje naar rechts is sắc: de toon stijgt. Bà (streepje naar links) daalt, ba is vlak."
           }
         }
       ]
     },
     {
-      "id": "alfabet2",
-      "title": "Alfabet: de medeklinkers",
+      "id": "klank1",
+      "title": "Medeklinkers & de korte toon",
       "emoji": "🔡",
-      "intro": "De 17 medeklinkers. Vietnamese kinderen leren ze met 'ờ' erachter: b = bờ, c = cờ, zodat je de klank goed hoort. Eerst de letters die (bijna) klinken zoals in het Nederlands, aan het eind de letters die anders klinken.",
+      "klank": true,
+      "intro": "Vietnamese kinderen leren de medeklinkers met 'ờ' erachter: b = bờ, c = cờ. Zo hoor je de klank. In deze les de medeklinkers die (bijna) klinken zoals in het Nederlands, de d die als z klinkt, en de vierde toon: nặng.",
       "items": [
         {
           "vi": "bờ",
@@ -122,7 +120,7 @@
         {
           "vi": "cờ",
           "nl": "c · k",
-          "note": "Een k, zoals in 'kat'."
+          "note": "Een k, zonder pufje lucht."
         },
         {
           "vi": "ca",
@@ -133,6 +131,11 @@
           "vi": "đờ",
           "nl": "đ · gewone d",
           "note": "Đ met streepje is de Nederlandse d."
+        },
+        {
+          "vi": "dờ",
+          "nl": "d · klinkt als z!",
+          "note": "In Hà Nội is d een z. Alleen đ (met streepje) is de Nederlandse d."
         },
         {
           "vi": "hờ",
@@ -155,34 +158,73 @@
           "note": "Zoals in het Nederlands."
         },
         {
-          "vi": "pờ",
-          "nl": "p",
-          "note": "Bijna alleen aan het eind van een woord, zoals in đẹp (mooi)."
-        },
-        {
           "vi": "tờ",
           "nl": "t",
-          "note": "Een t zonder pufje lucht, zoals in het Nederlands."
+          "note": "Zonder pufje lucht. Mét pufje schrijf je th."
         },
         {
-          "vi": "vờ",
-          "nl": "v",
-          "note": "Iets zoemender dan de Nederlandse v."
+          "vi": "mẹ",
+          "nl": "moeder",
+          "note": "Nặng (puntje onder): kort en laag, en je knijpt de klank af in je keel."
         },
         {
-          "vi": "dờ",
-          "nl": "d · klinkt als z!",
-          "note": "In Hà Nội klinkt d als een z. Đ mét streepje is de gewone d."
-        },
+          "vi": "dạ",
+          "nl": "ja (heel beleefd)",
+          "note": "Ook nặng. En d = z: dạ klinkt als 'za'."
+        }
+      ],
+      "tips": [
+        {
+          "before": 10,
+          "items": [
+            10,
+            11
+          ],
+          "title": "De korte toon: nặng",
+          "text": "Het puntje **onder** de klinker is **nặng**: begin laag, zak nog iets en stop abrupt, alsof je keel even dichtknijpt. Het is de kortste toon. Spel: **mờ + e + nặng = mẹ**.",
+          "ex": [
+            [
+              "mẹ",
+              "moeder (nặng)"
+            ],
+            [
+              "dạ",
+              "ja, beleefd (nặng)"
+            ],
+            [
+              "bà",
+              "oma (huyền)"
+            ]
+          ],
+          "q": {
+            "ask": "Welk woord is kort en afgeknepen?",
+            "opts": [
+              "mẹ",
+              "bà",
+              "ba"
+            ],
+            "ok": 0,
+            "why": "Het puntje onder de e is nặng: kort, laag en afgeknepen. Bà daalt rustig, ba is vlak."
+          }
+        }
+      ]
+    },
+    {
+      "id": "klank2",
+      "title": "Laatste letters & hỏi en ngã",
+      "emoji": "🎵",
+      "klank": true,
+      "intro": "De laatste losse medeklinkers: r, g, s, x, v en qu. Daarna de twee lastigste tonen, hỏi en ngã, en dan alle zes tonen op een rij met 'ma'. Oefen ze ook in de Toontrainer.",
+      "items": [
         {
           "vi": "rờ",
-          "nl": "r · klinkt ook als z",
-          "note": "In Hà Nội ook een z. In het zuiden een r."
+          "nl": "r · ook een z",
+          "note": "In Hà Nội een z, net als d. In het zuiden een r."
         },
         {
           "vi": "gờ",
           "nl": "g · zachte g",
-          "note": "Een zachte g, zoals in 'gaan' (Zuid-Nederlands)."
+          "note": "Een zachte g, zoals in 'gaan'."
         },
         {
           "vi": "sờ",
@@ -195,54 +237,88 @@
           "note": "x en s klinken in Hà Nội allebei als s. Nooit 'ks'."
         },
         {
+          "vi": "vờ",
+          "nl": "v",
+          "note": "Iets zoemender dan de Nederlandse v."
+        },
+        {
           "vi": "quờ",
           "nl": "q · kw",
-          "note": "Q staat altijd met u erbij: qu = kw. Quá klinkt als 'kwá'."
+          "note": "Q staat altijd met u: qu = kw. Quá klinkt als 'kwá'."
+        },
+        {
+          "vi": "ma",
+          "nl": "geest",
+          "note": "Ngang: geen teken, vlak."
+        },
+        {
+          "vi": "mà",
+          "nl": "maar",
+          "note": "Huyền: laag en rustig dalend."
+        },
+        {
+          "vi": "má",
+          "nl": "wang",
+          "note": "Sắc: stijgt naar hoog."
+        },
+        {
+          "vi": "mả",
+          "nl": "graf",
+          "note": "Hỏi (haakje): zakt laag weg. Langzaam gezegd komt hij aan het eind iets terug."
+        },
+        {
+          "vi": "mã",
+          "nl": "paard / code",
+          "note": "Ngã (golfje): stijgt, met een knik of kraakje halverwege."
+        },
+        {
+          "vi": "mạ",
+          "nl": "rijstzaailing",
+          "note": "Nặng: kort, laag, afgeknepen."
         }
       ],
       "tips": [
         {
-          "before": 11,
+          "before": 9,
           "items": [
-            11,
-            12,
-            15,
-            16
+            9,
+            10
           ],
-          "title": "d en r klinken als z, x als s",
-          "text": "In Hà Nội klinken **d** en **r** allebei als een **z**. De **đ** met streepje is de gewone Nederlandse d. **x** en **s** zijn allebei een **s**. En **qu** = **kw**.",
+          "title": "Hỏi en ngã: het lastigste paar",
+          "text": "**Hỏi** (haakje, **ả**) zakt laag weg, zonder spanning. **Ngã** (golfje, **ã**) gaat omhoog en breekt halverwege even, alsof je stem kraakt. In het zuiden klinken ze hetzelfde, in Hà Nội niet. Overdrijf ze in het begin.",
           "ex": [
             [
-              "dạ",
-              "ja (d = z)"
+              "mả",
+              "graf (hỏi)"
             ],
             [
-              "đi",
-              "gaan (đ = d)"
+              "mã",
+              "paard (ngã)"
             ],
             [
-              "rồi",
-              "al (r = z)"
+              "sẽ",
+              "zal (ngã)"
             ]
           ],
           "q": {
-            "ask": "Hoe klinkt de r in rồi (Hà Nội)?",
+            "ask": "Welke toon stijgt met een knik?",
             "opts": [
-              "als een z",
-              "als een Nederlandse r",
-              "als een d"
+              "ngã",
+              "hỏi",
+              "huyền"
             ],
             "ok": 0,
-            "why": "In Hà Nội klinken d en r allebei als een z. In het zuiden klinkt de r wel als een r."
+            "why": "Ngã (golfje) stijgt en breekt halverwege. Hỏi (haakje) zakt juist weg."
           }
         }
       ]
     },
     {
-      "id": "paren",
+      "id": "klank3",
       "title": "Letterparen",
       "emoji": "🔗",
-      "intro": "Sommige klanken schrijf je met twee of drie letters. Zie je zo'n paar, lees het dan als één klank. Je hoort ze hier in echte woorden; de betekenis hoef je nog niet te onthouden.",
+      "klank": true,
+      "intro": "Sommige klanken schrijf je met twee of drie letters. Zie je zo'n paar, lees het dan als één klank. Je hoort ze hier in echte woorden die je later gebruikt.",
       "items": [
         {
           "vi": "chào",
@@ -334,108 +410,195 @@
       ]
     },
     {
-      "id": "tonen",
-      "title": "De zes tonen",
-      "emoji": "🎵",
-      "intro": "Nu de tonen. Vietnamees heeft er zes: dezelfde lettergreep betekent iets anders bij een andere toon. Het teken bóven of onder de klinker zegt welke toon het is. Het rode lijntje laat zien hoe de toon loopt. Oefen ze ook in de Toontrainer.",
+      "id": "klank4",
+      "title": "Eindklanken & ă, â",
+      "emoji": "🔚",
+      "klank": true,
+      "intro": "Een lettergreep kan eindigen op een medeklinker: -m, -n, -ng, -nh, of -p, -t, -c, -ch. De korte klinkers ă en â komen alleen vóór zo'n eindklank voor. De woorden in deze les kom je later steeds tegen.",
       "items": [
         {
-          "vi": "ma",
-          "nl": "geest",
-          "note": "Ngang: vlak en middelhoog."
+          "vi": "cơm",
+          "nl": "rijst / maaltijd",
+          "note": "-m: lippen dicht, zoals in het Nederlands."
         },
         {
-          "vi": "mà",
-          "nl": "maar",
-          "note": "Huyền: laag en rustig dalend."
+          "vi": "bạn",
+          "nl": "vriend",
+          "note": "-n: zoals in het Nederlands."
         },
         {
-          "vi": "má",
-          "nl": "wang",
-          "note": "Sắc: stijgt naar hoog."
+          "vi": "ăn",
+          "nl": "eten",
+          "note": "ă: een korte a. Staat altijd vóór een eindklank."
         },
         {
-          "vi": "mả",
-          "nl": "graf",
-          "note": "Hỏi: zakt en komt iets terug, als een vraagje."
+          "vi": "vâng",
+          "nl": "ja",
+          "note": "â: een korte 'uh'. -ng: de ng van 'zingen'."
         },
         {
-          "vi": "mã",
-          "nl": "code / paard (Chinees-Vietnamees)",
-          "note": "Ngã: stijgt met een knik in de keel."
+          "vi": "anh",
+          "nl": "ik / jij (man)",
+          "note": "-nh na a: in Hà Nội klinkt anh bijna als 'ajng'."
         },
         {
-          "vi": "mạ",
-          "nl": "rijstzaailing",
-          "note": "Nặng: laag, kort en afgekapt."
+          "vi": "ông",
+          "nl": "opa",
+          "note": "-ng na o, ô of u: doe aan het eind je lippen dicht. Ông klinkt bijna als 'oongm'."
         },
         {
-          "vi": "đi",
-          "nl": "gaan",
-          "note": "Ngang: geen teken, vlak."
+          "vi": "mệt",
+          "nl": "moe",
+          "note": "-t: zeg de t, maar laat hem niet los. Geen pufje, geen klinker erachter."
         },
         {
-          "vi": "bà",
-          "nl": "oma",
-          "note": "Huyền: streepje naar links, laag dalend."
+          "vi": "đẹp",
+          "nl": "mooi",
+          "note": "-p: lippen dicht en stoppen, niet loslaten."
         },
         {
-          "vi": "có",
-          "nl": "hebben",
-          "note": "Sắc: streepje naar rechts, stijgend."
+          "vi": "học",
+          "nl": "leren",
+          "note": "-c na o: lippen dicht aan het eind, net als bij ông."
         },
         {
-          "vi": "phở",
-          "nl": "noedelsoep",
-          "note": "Hỏi: haakje, zakt en komt terug."
-        },
-        {
-          "vi": "cũng",
-          "nl": "ook",
-          "note": "Ngã: golfje, stijgt met een knik."
-        },
-        {
-          "vi": "mẹ",
-          "nl": "moeder",
-          "note": "Nặng: puntje onder, kort en laag."
+          "vi": "sách",
+          "nl": "boek",
+          "note": "-ch: een ingeslikte k, geen Engelse 'ch'. Sách klinkt bijna als 'saajk'."
         }
       ],
       "tips": [
         {
-          "before": 0,
+          "before": 6,
           "items": [
-            0,
-            1,
-            2,
-            3,
-            4,
-            5
+            6,
+            7,
+            8,
+            9
           ],
-          "title": "Zes tonen, zes tekens",
-          "text": "Geen teken = **ngang** (vlak) · **à** = **huyền** (laag, dalend) · **á** = **sắc** (stijgend) · **ả** = **hỏi** (zakt en komt terug) · **ã** = **ngã** (stijgt met een knik) · **ạ** = **nặng** (kort, laag, afgekapt).",
+          "title": "Ingeslikte eindklanken: alleen sắc of nặng",
+          "text": "Eindigt een woord op **-p, -t, -c** of **-ch**, dan maak je de klank wel, maar laat je hem niet los: geen pufje en geen klinkertje erachter. Nederlanders zeggen ze vaak te duidelijk. Zulke woorden hebben altijd **sắc** (stijgend) of **nặng** (kort, laag).",
           "ex": [
             [
-              "ma",
-              "geest (vlak)"
+              "mệt",
+              "moe (-t, nặng)"
             ],
             [
-              "má",
-              "wang (stijgend)"
+              "đẹp",
+              "mooi (-p, nặng)"
             ],
             [
-              "mạ",
-              "rijstzaailing (kort en laag)"
+              "sách",
+              "boek (-ch, sắc)"
             ]
           ],
           "q": {
-            "ask": "Welke toon heeft mà?",
+            "ask": "Welke toon kan níet op een woord dat op -t eindigt?",
             "opts": [
-              "huyền: laag en dalend",
-              "sắc: stijgend",
-              "nặng: kort en laag"
+              "huyền",
+              "sắc",
+              "nặng"
             ],
             "ok": 0,
-            "why": "Het streepje naar links is huyền: laag en rustig dalend."
+            "why": "Woorden op -p, -t, -c of -ch hebben alleen sắc of nặng."
+          }
+        }
+      ]
+    },
+    {
+      "id": "klank5",
+      "title": "Tweeklanken",
+      "emoji": "🔁",
+      "klank": true,
+      "intro": "Tot slot de klinkers die uit twee of drie klanken bestaan. Ze zitten in heel veel gewone woorden. Daarna ken je alle klanken en begin je met zinnen.",
+      "items": [
+        {
+          "vi": "hai",
+          "nl": "twee",
+          "note": "ai: aa + i, zoals in 'saai' maar korter."
+        },
+        {
+          "vi": "này",
+          "nl": "dit / deze",
+          "note": "ay: een korte a + i. Korter dan ai."
+        },
+        {
+          "vi": "nước",
+          "nl": "water",
+          "note": "ươ: ư die naar ơ glijdt."
+        },
+        {
+          "vi": "mưa",
+          "nl": "regen",
+          "note": "ưa: dezelfde klank als ươ, maar aan het eind van het woord."
+        },
+        {
+          "vi": "muốn",
+          "nl": "willen",
+          "note": "uô: oe die naar een korte 'uh' glijdt."
+        },
+        {
+          "vi": "mua",
+          "nl": "kopen",
+          "note": "ua: dezelfde klank als uô, aan het eind van het woord."
+        },
+        {
+          "vi": "tiền",
+          "nl": "geld",
+          "note": "iê: ie die naar een korte 'uh' glijdt."
+        },
+        {
+          "vi": "bia",
+          "nl": "bier",
+          "note": "ia: dezelfde klank als iê, aan het eind. Bia klinkt als 'bie-uh'."
+        },
+        {
+          "vi": "ơi",
+          "nl": "hé! (roepen)",
+          "note": "ơi: uh + i. Na een naam of woord: Em ơi! = Hé, schat!"
+        },
+        {
+          "vi": "nhiều",
+          "nl": "veel",
+          "note": "iêu: drie klanken achter elkaar: ie-uh-oe."
+        }
+      ],
+      "tips": [
+        {
+          "before": 2,
+          "items": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "title": "Eén klank, twee spellingen",
+          "text": "**iê**, **ươ** en **uô** staan vóór een eindklank (tiền, nước, muốn). Staat de tweeklank aan het eind, dan schrijf je **ia**, **ưa** en **ua** (bia, mưa, mua). Het is dezelfde klank: begin bij de eerste klinker en glijd naar een korte 'uh'.",
+          "ex": [
+            [
+              "nước",
+              "water (ươ)"
+            ],
+            [
+              "mưa",
+              "regen (ưa)"
+            ],
+            [
+              "bia",
+              "bier (ia)"
+            ]
+          ],
+          "q": {
+            "ask": "Hoe schrijf je de ươ-klank aan het eind van een woord?",
+            "opts": [
+              "ưa",
+              "ươ",
+              "ua"
+            ],
+            "ok": 0,
+            "why": "Aan het eind van een woord schrijf je ưa (mưa), vóór een eindklank ươ (nước)."
           }
         }
       ]
