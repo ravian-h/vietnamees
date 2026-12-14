@@ -525,6 +525,8 @@
     .levelup { color: #1d1730; }
     .search { background: var(--card); color: var(--ink); }
   }
+  .combo { flex: none; font-weight: 900; font-size: 15px; color: #e8590c; background: #fff4e6; border-radius: 999px; padding: 4px 10px; animation: pop .4s cubic-bezier(.2,1.8,.4,1); }
+  @media (prefers-color-scheme: dark) { .combo { background: #3a2a1c; color: #ffa94d; } }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -1361,6 +1363,7 @@ function runSession(steps, quit, finished) {
   const queue = [...steps];
   let total = queue.length, n = 0;
   const stats = { first: 0, right: 0 };
+  let combo = 0;
   // fouten per regel in deze sessie; inject() zet extra stappen direct na de huidige
   SESSION = { miss: {}, inject: extra => { queue.unshift(...extra); total += extra.length; } };
   function next() {
@@ -1370,12 +1373,13 @@ function runSession(steps, quit, finished) {
     nav(null);
     PRACTICE = true; activity();
     $app.innerHTML = `<div class="topbar"><button class="xbtn" id="quit" aria-label="Stoppen">✕</button>
-      <div class="progress"><i style="width:${100 * n / total}%"></i></div>${voiceBtn()}</div><div class="stage" id="stage"></div>`;
+      <div class="progress"><i style="width:${100 * n / total}%"></i></div>${combo >= 3 ? `<span class="combo">🔥 ${combo}</span>` : ''}${voiceBtn()}</div><div class="stage" id="stage"></div>`;
     document.getElementById('quit').onclick = () => { audio.pause(); quit(); };
     bindVoice();
     scrollTo(0, 0);
     s.draw(document.getElementById('stage'), res => {
       if (s.ex && !s.again) { stats.first++; if (res === 'ok') stats.right++; }
+      if (s.ex) combo = res === 'ok' ? combo + 1 : res === 'bad' ? 0 : combo;
       if (res === 'bad' && s.ex) { queue.push({ ...s, again: true }); total++; }
       n++; next();
     });
