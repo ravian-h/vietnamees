@@ -155,8 +155,11 @@ def tts():
     return _tts
 
 
-# (stem, woord) -> andere stem. 'to' van man2 klinkt als 'tư/tu' in plaats van een open o.
-BAD_AUDIO = {("man2", "to"): "man"}
+# (stem, woord) -> (stem, woord) waarvan de opname gebruikt wordt. Gevonden door klinkers te meten.
+BAD_AUDIO = {
+    ("man2", "to"): ("man", "to"),      # klonk als 'tư/tu' in plaats van een open o
+    ("vrouw", "có"): ("vrouw", "Có"),   # klonk als 'ta/ké'; dezelfde stem zegt 'Có' wel goed
+}
 
 
 def synth(vkey, text, tries=6):
@@ -326,9 +329,9 @@ def main():
                 manifest[t][vkey]["ok"] = bool(tone_score(tone_of(t), cache.get(fn, []), ref[vkey])[1])
 
     # opnames die fout klinken (gemeten of gehoord): gebruik die van een andere stem
-    for (vkey, t), other in BAD_AUDIO.items():
-        if t in manifest and other in manifest[t]:
-            manifest[t][vkey] = dict(manifest[t][other])
+    for (vkey, t), (ov, ot) in BAD_AUDIO.items():
+        if t in manifest and ov in manifest.get(ot, {}):
+            manifest[t][vkey] = dict(manifest[ot][ov])
 
     # oude audiobestanden die niet meer gebruikt worden opruimen
     used = {m["f"] for v in manifest.values() for m in v.values()}
