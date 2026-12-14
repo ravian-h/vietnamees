@@ -1606,6 +1606,38 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Groeten",
+    "i": [
+     0,
+     1
+    ]
+   },
+   {
+    "t": "Afscheid nemen",
+    "i": [
+     2,
+     3
+    ]
+   },
+   {
+    "t": "Bedanken",
+    "i": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "t": "Sorry en ja",
+    "i": [
+     7,
+     8,
+     9
+    ]
+   }
   ]
  },
  {
@@ -2144,6 +2176,31 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Kennismaken",
+    "i": [
+     0,
+     1,
+     5
+    ]
+   },
+   {
+    "t": "Waar kom je vandaan?",
+    "i": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Dit is …",
+    "i": [
+     6,
+     7
+    ]
+   }
   ]
  },
  {
@@ -2731,6 +2788,42 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Eten, drinken, leren",
+    "i": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Leuk vinden, willen, houden van",
+    "i": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "Wie doet wat",
+    "i": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "t": "Wat je wilt en voelt",
+    "i": [
+     10,
+     11,
+     12,
+     13
+    ]
+   }
   ]
  },
  {
@@ -3370,6 +3463,39 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Nee en niet",
+    "i": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "t": "Hoe gaat het?",
+    "i": [
+     4,
+     5,
+     8
+    ]
+   },
+   {
+    "t": "Wel of niet?",
+    "i": [
+     6,
+     7
+    ]
+   },
+   {
+    "t": "Over de taal",
+    "i": [
+     9,
+     10
+    ]
+   }
   ]
  },
  {
@@ -3861,6 +3987,40 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Lekker, mooi, moe",
+    "i": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Blij en schattig",
+    "i": [
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Zo lekker! Zo mooi!",
+    "i": [
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "t": "Hoe jij je voelt",
+    "i": [
+     9,
+     10,
+     11
+    ]
+   }
   ]
  },
  {
@@ -4394,6 +4554,41 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Wat, wie, waar",
+    "i": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Wanneer, waarom, hoeveel",
+    "i": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "Vragen over dingen",
+    "i": [
+     6,
+     7,
+     12
+    ]
+   },
+   {
+    "t": "Waar en wie?",
+    "i": [
+     8,
+     9,
+     10,
+     11
+    ]
+   }
   ]
  },
  {
@@ -5017,6 +5212,35 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Vandaag, morgen, gisteren, nu",
+    "i": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "t": "Bezig, gedaan, gaan doen",
+    "i": [
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "t": "Al gegeten?",
+    "i": [
+     8,
+     9,
+     10,
+     11
+    ]
+   }
   ]
  },
  {
@@ -5513,6 +5737,42 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "1, 2, 3",
+    "i": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "t": "4, 5, 6",
+    "i": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "7 tot 10",
+    "i": [
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   {
+    "t": "Bestellen en betalen",
+    "i": [
+     10,
+     11,
+     12,
+     13
+    ]
+   }
   ]
  },
  {
@@ -5964,6 +6224,41 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Vader en moeder",
+    "i": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Opa en oma",
+    "i": [
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Broers en zussen",
+    "i": [
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "t": "Beleefd tegen ouderen",
+    "i": [
+     9,
+     10,
+     11,
+     12
+    ]
+   }
   ]
  },
  {
@@ -6530,6 +6825,31 @@ window.LESSONS = [
      }
     ]
    ]
+  ],
+  "parts": [
+   {
+    "t": "Samen op pad",
+    "i": [
+     0,
+     1
+    ]
+   },
+   {
+    "t": "Lieve woorden",
+    "i": [
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "Welterusten",
+    "i": [
+     6,
+     7
+    ]
+   }
   ]
  }
 ];

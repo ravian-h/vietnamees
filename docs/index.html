@@ -486,6 +486,9 @@
     #app.enter, .node, .pcard, .opt, .topt, .chapter, .weakcard, .more .btn, .tile, .pb, .hero, .hero::before, .streak.on, .sring .rf, .bigring .rf,
     .progress > i::after, .continue .cplay, .lemoji, .mic.rec, .tabbar button.on svg { animation: none !important; }
   }
+  .ldone { display: flex; align-items: center; gap: 12px; text-align: left; margin: 4px 0 14px; padding: 12px 14px; border-radius: 18px; color: #fff;
+    background: linear-gradient(135deg, #27c29a, #119174); box-shadow: 0 10px 24px -12px #119174; animation: rise .5s .2s both; }
+  .ldone > span { font-size: 34px; animation: bob 2s ease-in-out infinite; } .ldone b { display: block; font-size: 17px; } .ldone small { opacity: .9; }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -541,7 +544,19 @@ if (load('vn.curr', 1) === 2) {
     let k = 0; while (k < np.length && np[k].i.every(x => x < upto)) k++;
     pd[l.id] = k;
   }
-  save('vn.parts', pd); save('vn.curr', 3);
+  save('vn.parts', pd); save('vn.curr', 4);
+}
+// versie 4: ook de woordlessen hebben delen met een onderwerp. Omrekenen vanaf de automatische delen
+if (load('vn.curr', 1) === 3) {
+  const pd = load('vn.parts', {});
+  for (const l of LESSONS) {
+    const d = pd[l.id]; if (!d || l.id.startsWith('klank')) continue;
+    const old = autoParts(l), np = lessonParts(l);
+    const upto = d >= old.length ? l.items.length : Math.max(...old[d - 1].i) + 1;
+    let k = 0; while (k < np.length && np[k].i.every(x => x < upto)) k++;
+    pd[l.id] = k;
+  }
+  save('vn.parts', pd); save('vn.curr', 4);
 }
 let srs = load('vn.srs', {});
 
@@ -930,8 +945,8 @@ function showTip(tip) { // los venster, bijv. na een fout
 // ---------- les-overzicht ----------
 // Delen: uit lessons.json (één onderwerp per deel), anders gelijke stukjes van 3-4 woorden.
 // Een deel = { t: titel, i: [itemnummers] }
-function lessonParts(l) {
-  if (l.parts) return l.parts;
+function lessonParts(l) { return l.parts || autoParts(l); }
+function autoParts(l) {
   const n = l.items.length, k = Math.ceil(n / 4), out = [];
   for (let p = 0, s = 0; p < k; p++) {
     const size = Math.floor(n / k) + (p < n % k ? 1 : 0);
@@ -1031,9 +1046,13 @@ function startPart(i, p) {
   // laatste deel: het mini-gesprek
   if (l.dialog && p === lessonParts(l).length - 1) steps.push(dialogStep(l));
   runSession(steps, () => lesson(i), stats => {
+    const wasDone = lessonDone(l);
     const pd = load('vn.parts', {}); pd[l.id] = Math.max(pd[l.id] || 0, p + 1); save('vn.parts', pd);
-    const parts = lessonParts(l);
-    sessionDone(stats, p + 1 < parts.length ? ['Volgend deel →', () => startPart(i, p + 1)] : ['Terug naar de les', () => lesson(i)], () => lesson(i));
+    const parts = lessonParts(l), nextL = LESSONS[i + 1];
+    // les net af: vieren, en meteen door naar de volgende les
+    if (!wasDone && lessonDone(l)) stats.lessonDone = { title: l.title, emoji: l.emoji, next: nextL?.title };
+    sessionDone(stats, p + 1 < parts.length ? ['Volgend deel: ' + partName(l, p + 1) + ' →', () => startPart(i, p + 1)]
+      : stats.lessonDone && nextL ? ['Naar les ' + (i + 1) + ' →', () => lesson(i + 1)] : ['Terug naar de les', () => lesson(i)], () => lesson(i));
   });
 }
 
@@ -1253,8 +1272,10 @@ function dialogStep(l) {
 function sessionDone(stats, [label, next], back) {
   const pct = stats.first ? Math.round(100 * stats.right / stats.first) : 100;
   nav(null);
-  $app.innerHTML = `${pct >= 70 ? confetti() : ''}<div class="card done"><div class="big">${pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪'}</div><h2>Giỏi lắm!</h2>
+  $app.innerHTML = `${pct >= 70 || stats.lessonDone ? confetti() : ''}<div class="card done"><div class="big">${pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪'}</div><h2>Giỏi lắm!</h2>
     <p class="muted">Goed gedaan!</p>
+    ${stats.lessonDone ? `<div class="ldone"><span>${stats.lessonDone.emoji}</span><div><b>Les af: ${esc(stats.lessonDone.title)}</b>
+      ${stats.lessonDone.next ? `<small>Nu open: ${esc(stats.lessonDone.next)}</small>` : '<small>Alle lessen af!</small>'}</div></div>` : ''}
     <div class="stats"><span><b>${stats.first}</b><span class="muted">oefeningen</span></span><span><b>${pct}%</b><span class="muted">in één keer goed</span></span></div>
     ${goalHtml()}
     <button class="btn primary block" id="nx">${esc(label)}</button>
