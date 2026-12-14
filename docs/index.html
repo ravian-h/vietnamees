@@ -377,6 +377,11 @@
     background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
     border-radius: 24px; box-shadow: 0 10px 30px -10px rgba(29,23,48,.35), inset 0 0 0 1px rgba(255,255,255,.6); }
   .tabbar[hidden] { display: none; }
+  body.sess .tabbar { display: none; }
+  body.sess:has(#chk:disabled) .tabbar { display: grid; animation: tabIn .25s ease-out; }
+  body.sess .actions:has(#chk:disabled) { display: none; }
+  body.sess .actions:has(#chk) { animation: tabIn .2s ease-out; }
+  @keyframes tabIn { from { opacity: 0; translate: 0 12px; } }
   .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 5px; border-radius: 18px; color: var(--muted); font-size: 10.5px; font-weight: 800; }
   .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .tabbar button.on { color: var(--red); background: var(--red-soft); }
@@ -528,6 +533,10 @@
   .combo { flex: none; font-weight: 900; font-size: 15px; color: #e8590c; background: #fff4e6; border-radius: 999px; padding: 4px 10px; animation: pop .4s cubic-bezier(.2,1.8,.4,1); }
   @media (prefers-color-scheme: dark) { .combo { background: #3a2a1c; color: #ffa94d; } }
   .heard { margin-top: 6px; font-size: 18px; font-weight: 800; } .heard .hit { color: var(--green); } .heard .miss { color: var(--red); text-decoration: underline wavy; }
+  .kgroups { display: flex; flex-wrap: wrap; width: 100%; margin-bottom: 12px; } .kgroups button { flex: 1 1 30%; font-size: 13px; padding: 7px 4px; white-space: nowrap; }
+  .kgroups button:disabled { opacity: .45; }
+  .kopts { display: flex; gap: 10px; margin-top: 14px; } .kopt { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 14px 6px; }
+  .kopt b { font-size: 30px; line-height: 1.1; } .kopt small { color: var(--muted); font-size: 14px; }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -1393,6 +1402,10 @@ function runSession(steps, quit, finished) {
     nav(null);
     PRACTICE = true; activity();
     stopSound();
+    // de tabbalk blijft staan tot je een antwoord kiest; dan komt 'Controleer' ervoor in de plaats
+    const tb = document.getElementById('tabs');
+    tb.hidden = false; tb.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('on'));
+    document.body.classList.add('sess', 'tabs');
     $app.innerHTML = `<div class="topbar"><button class="xbtn" id="quit" aria-label="Stoppen">✕</button>
       <div class="progress"><i style="width:${100 * n / total}%"></i></div>${combo >= 3 ? `<span class="combo">🔥 ${combo}</span>` : ''}${voiceBtn()}</div><div class="stage" id="stage"></div>`;
     document.getElementById('quit').onclick = () => { stopSound(); quit(); };
@@ -1872,6 +1885,7 @@ function toneTrainer() {
 
     document.getElementById('bk').onclick = () => { clearTimeout(timer); home(); };
     $app.querySelector('[data-m=say]').onclick = () => { clearTimeout(timer); audio.pause(); sayTrainer(); };
+    $app.querySelector('[data-m=klank]').onclick = () => { clearTimeout(timer); stopSound(); soundTrainer(); };
     document.getElementById('again').onclick = playQ;
     document.getElementById('sf').onchange = e => { showFirst = e.target.checked; save('vn.tones.show', showFirst); };
     $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st = { level: +b.dataset.l, hist: [] }; save('vn.tones', st); msg = ''; newQ(); });
@@ -2125,7 +2139,92 @@ function mountSpeak(el, text) {
 }
 
 const canSay = () => !!navigator.mediaDevices?.getUserMedia;
-const modeSwitch = m => `<div class="seg modes"><button data-m="hear" class="${m === 'hear' ? 'on' : ''}">👂 Horen</button><button data-m="say" class="${m === 'say' ? 'on' : ''}">🎤 Zeggen</button></div>`;
+const modeSwitch = m => `<div class="seg modes"><button data-m="hear" class="${m === 'hear' ? 'on' : ''}">👂 Tonen</button><button data-m="say" class="${m === 'say' ? 'on' : ''}">🎤 Zeggen</button><button data-m="klank" class="${m === 'klank' ? 'on' : ''}">🔤 Klanken</button></div>`;
+const bindModes = () => {
+  const go = { hear: toneTrainer, say: sayTrainer, klank: soundTrainer };
+  $app.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { stopSound(); go[b.dataset.m](); }));
+};
+
+// ---------- Klankentrainer: beginklanken die op elkaar lijken (b/m/n, n/l, t/th, ...) ----------
+const SOUND_TIP = {
+  b: 'b: lippen dicht, dan open; de klank begint meteen met een zachte plof, zonder brom ervoor.',
+  m: 'm: lippen dicht en eerst een korte brom door je neus, dán de klinker.',
+  n: 'n: tong tegen je tanden en een korte brom door je neus; lippen blijven open.',
+  l: 'l: tong tegen je tanden, maar zonder brom door je neus: de lucht gaat langs je tong.',
+  t: 't: zonder pufje lucht, scherp en kort (zoals in "stop").',
+  th: 'th: een t mét een duidelijk pufje lucht erachter (geen Engelse th!).',
+  'đ': 'đ: een gewone d, zacht en stemhebbend.',
+  h: 'h: zachte h, gewoon zoals in het Nederlands.',
+  kh: 'kh: een schurende ch, zoals in "lachen".',
+  ng: 'ng: zoals de ng in "zingen", maar aan het begin van het woord.',
+  nh: 'nh: zoals de nj in "oranje" of de gn in "cognac".',
+};
+const sstate = () => load('vn.sounds', { g: 0, open: 1, hist: {}, miss: {} });
+function soundTrainer() {
+  nav('tones'); PRACTICE = true;
+  const G = window.SOUNDS || [];
+  let st = sstate(), q, answered = null;
+  const saveS = () => save('vn.sounds', st);
+  const wordsOf = (g, l) => g.frames.map(f => l + f).filter(w => AUDIO[w]);
+  function newQ() {
+    const g = G[st.g];
+    // letters die vaak misgaan komen vaker
+    const w = g.letters.map(l => 1 + Math.min(4, st.miss[g.id + l] || 0)), r = Math.random() * w.reduce((a, b) => a + b);
+    let acc = 0, li = 0; for (; li < w.length - 1; li++) { acc += w[li]; if (r < acc) break; }
+    const letter = g.letters[li], frames = g.frames.filter(f => g.letters.every(l => AUDIO[l + f]));
+    const f = shuffle(frames)[0];
+    const v = shuffle(Object.keys(VOICES).filter(x => AUDIO[letter + f]?.[x]))[0] || voice();
+    q = { g, letter, f, v };
+    answered = null;
+    draw();
+    play(letter + f, document.getElementById('again'), v);
+  }
+  function draw() {
+    const g = q.g, h = (st.hist[g.id] || []).slice(-10), ok = answered === q.letter;
+    $app.innerHTML = `<header><h1>Klanken<small>Hoor je welke beginklank het is?</small></h1>${voiceBtn()}</header>
+      ${modeSwitch('klank')}
+      <div class="seg kgroups">${G.map((x, i) => `<button data-g="${i}" class="${i === st.g ? 'on' : ''}" ${i < st.open ? '' : 'disabled'}>${i < st.open ? '' : '🔒 '}${esc(x.name)}</button>`).join('')}</div>
+      <div class="card tq">
+        <div class="muted" style="font-size:14px">${answered == null ? 'Met welke klank begint dit woord?' : ok ? 'Goed zo!' : 'Net niet.'}</div>
+        <div style="margin-top:8px"><span class="pair"><button class="playbig" id="again" aria-label="Nog een keer">▶</button><button class="slowbtn" id="slow" aria-label="Langzaam">🐢</button></span></div>
+        ${answered != null ? `<div class="sayword">${esc(q.letter + q.f)}</div>` : ''}
+        <div class="dots">${Array.from({ length: 10 }, (_, k) => `<i class="${h[k] === 1 ? 'g' : h[k] === 0 ? 'r' : ''}"></i>`).join('')}</div>
+      </div>
+      <div class="kopts">${g.letters.map(l => `<button class="card opt kopt ${answered == null ? '' : l === q.letter ? 'right' : l === answered ? 'wrong' : ''}" data-l="${l}"><b>${esc(l)}</b><small>${esc(l + q.f)}</small></button>`).join('')}</div>
+      ${answered != null && !ok ? `<div class="why bad" style="margin-top:12px"><b>Vergelijk:</b> jij koos <b>${esc(answered + q.f)}</b>, het was <b>${esc(q.letter + q.f)}</b>.
+          <div class="row" style="margin-top:8px;gap:8px"><button class="btn" data-p="${esc(q.letter + q.f)}">▶ ${esc(q.letter + q.f)}</button><button class="btn" data-p="${esc(answered + q.f)}">▶ ${esc(answered + q.f)}</button></div>
+          <p style="margin:8px 0 0">${esc(SOUND_TIP[q.letter] || '')}</p><p style="margin:4px 0 0">${esc(SOUND_TIP[answered] || '')}</p></div>` : ''}
+      ${answered != null ? '<button class="btn primary block" id="nx" style="margin-top:14px">Volgende →</button>' : ''}
+      ${st.open < G.length && answered != null ? `<p class="center muted" style="font-size:13px">8 van de laatste 10 goed opent ${esc(G[st.open].name)}</p>` : ''}`;
+    bindVoice(); bindModes();
+    $app.querySelector('#again').onclick = e => play(q.letter + q.f, e.currentTarget, q.v);
+    $app.querySelector('#slow').onclick = e => play(q.letter + q.f, e.currentTarget, q.v, null, true);
+    $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st.g = +b.dataset.g; saveS(); stopSound(); newQ(); });
+    $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => play(b.dataset.p, b, q.v));
+    $app.querySelector('#nx')?.addEventListener('click', () => { stopSound(); newQ(); });
+    if (answered == null) $app.querySelectorAll('.kopt').forEach(b => b.onclick = () => answer(b.dataset.l));
+  }
+  function answer(l) {
+    answered = l;
+    const ok = l === q.letter, id = q.g.id;
+    chime(ok);
+    (st.hist[id] ||= []).push(ok ? 1 : 0); st.hist[id] = st.hist[id].slice(-10);
+    if (!ok) { st.miss[id + q.letter] = (st.miss[id + q.letter] || 0) + 1; st.miss[id + l] = (st.miss[id + l] || 0) + 1; }
+    else if (st.miss[id + q.letter]) st.miss[id + q.letter] -= .5;
+    let unlocked = false;
+    if (st.g === st.open - 1 && st.open < G.length && st.hist[id].length >= 10 && st.hist[id].filter(Boolean).length >= 8) { st.open++; unlocked = true; }
+    saveS();
+    draw();
+    if (unlocked) { toast('🔓 Nieuw: ' + G[st.open - 1].name); confetti(); }
+    // na een fout: hoor het verschil, eerst het goede woord, dan jouw keuze, dan weer het goede
+    if (!ok) playLater(380, q.letter + q.f, null, q.v);
+    else playLater(380, q.letter + q.f, null, q.v);
+    if (!ok) { const g0 = playGen; setTimeout(() => g0 === playGen && playSeq([[l + q.f, q.v], [q.letter + q.f, q.v]]), 1500); }
+  }
+  if (!G.length) { $app.innerHTML = '<p class="center muted">Nog geen klanken beschikbaar.</p>'; return; }
+  if (st.g >= st.open) st.g = st.open - 1;
+  newQ();
+}
 // Toontrainer, inspreken: woord in een toon, jij zegt het na
 function sayTrainer() {
   nav('tones'); PRACTICE = true;
@@ -2148,6 +2247,7 @@ function sayTrainer() {
     mountSay(document.getElementById('say'), q.word, ok => save('vn.say', [...load('vn.say', []), ok ? 1 : 0].slice(-10)));
     document.getElementById('nx').onclick = newQ;
     $app.querySelector('[data-m=hear]').onclick = toneTrainer;
+    $app.querySelector('[data-m=klank]').onclick = () => { stopSound(); soundTrainer(); };
     play(q.word, null, voice(), document.querySelector('#say .dref'));
   }
   newQ();
@@ -2222,6 +2322,7 @@ function setup() {
 function nav(active) {
   stopSound();
   const t = document.getElementById('tabs');
+  document.body.classList.remove('sess');
   PRACTICE = false;
   // nieuw scherm: zacht inschuiven
   $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');

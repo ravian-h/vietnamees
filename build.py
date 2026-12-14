@@ -30,6 +30,19 @@ ROLES = {"anh": {"I": "anh", "you": "em"}, "em": {"I": "em", "you": "anh"}}
 
 # Toontrainer: dezelfde lettergreep in alle zes tonen
 TONE_NAMES = ["ngang", "huyền", "sắc", "hỏi", "ngã", "nặng"]
+# Klankentrainer: groepjes beginklanken die op elkaar lijken. Zelfde klinker en toon, alleen de
+# beginklank verschilt. (Klanken die in Hà Nội gelijk klinken, zoals d/gi/r, s/x en ch/tr, staan er niet in.)
+_F = ["a", "à", "o", "ò", "ô", "i", "ì", "ờ"]
+SOUND_SETS = [
+    {"id": "bmn", "name": "b · m · n", "letters": ["b", "m", "n"], "frames": _F},
+    {"id": "nl", "name": "n · l", "letters": ["n", "l"], "frames": _F},
+    {"id": "tth", "name": "t · th", "letters": ["t", "th"], "frames": ["a", "à", "o", "ô", "i", "ờ"]},
+    {"id": "tdd", "name": "t · đ", "letters": ["t", "đ"], "frames": ["a", "à", "o", "ô", "i", "ờ"]},
+    {"id": "hkh", "name": "h · kh", "letters": ["h", "kh"], "frames": ["a", "à", "o", "ô", "i", "ờ"]},
+    {"id": "ngnh", "name": "ng · nh", "letters": ["ng", "nh"], "frames": ["a", "à", "o", "ô", "ờ"]},
+]
+SOUND_WORDS = sorted({l + f for g in SOUND_SETS for l in g["letters"] for f in g["frames"]})
+
 TONE_SETS = {
     "ma": ["ma", "mà", "má", "mả", "mã", "mạ"],
     "ba": ["ba", "bà", "bá", "bả", "bã", "bạ"],
@@ -226,6 +239,7 @@ def main():
     texts |= set(words)  # elk los woord krijgt eigen audio
     tone_words = {t for s in TONE_SETS.values() for t in s}
     texts |= tone_words
+    texts |= set(SOUND_WORDS)
     texts = sorted(texts)
 
     # referentietoonhoogte per stem uit wat er al gemeten is (voor de toonkeuze van losse woorden)
@@ -343,6 +357,7 @@ def main():
     js += "window.CHAPTERS = " + json.dumps(data.get("chapters", []), ensure_ascii=False) + ";\n"
     js += "window.WORDS = " + json.dumps(words, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.TONES = " + json.dumps({"names": TONE_NAMES, "sets": TONE_SETS}, ensure_ascii=False) + ";\n"
+    js += "window.SOUNDS = " + json.dumps(SOUND_SETS, ensure_ascii=False) + ";\n"
     js += "window.AUDIO = " + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (APP / "data.js").write_text(js, encoding="utf-8")
 
