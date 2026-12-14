@@ -440,6 +440,24 @@
   .ahint p { margin: 4px 0 0; }
   .str { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
   .str.zwak { background: #fff0e6; color: #e8590c; } .str.redelijk { background: #fff9db; color: #a07800; } .str.sterk { background: var(--green-soft); color: var(--green); }
+  /* fase 4: inspreken */
+  .modes { display: flex; width: 100%; margin: -6px 0 14px; }
+  .modes button { flex: 1; padding: 9px; font-size: 15px; }
+  .sayword { font-size: 46px; font-weight: 900; line-height: 1.1; margin: 4px 0; }
+  .saytone { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); margin-bottom: 6px; }
+  .saytone .ticon { width: 34px; height: 20px; } .saytone .ticon path { stroke: var(--red); }
+  .duo { position: relative; } .duo > div { position: absolute; inset: 0; }
+  .sayrow { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 10px 0 6px; }
+  .mic { --lv: 0; width: 74px; height: 74px; border-radius: 50%; font-size: 30px; color: #fff;
+    background: linear-gradient(160deg, #6c8cff, #3b5bdb); box-shadow: 0 5px 0 #2b44a8; transition: transform .08s; }
+  .mic:active { transform: translateY(3px); box-shadow: 0 2px 0 #2b44a8; }
+  .mic.rec { background: linear-gradient(160deg, #ff6a3d, var(--red)); box-shadow: 0 0 0 calc(6px + 18px * var(--lv)) rgba(229,56,59,.18), 0 5px 0 var(--red-dark); }
+  .sayhint { font-size: 13px; text-align: center; }
+  .lg { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; }
+  .lg.r { background: var(--red); } .lg.b { background: #4a6fa5; }
+  .verdict .why { text-align: left; }
+  .saybtn { margin-top: 12px; }
+  .saybox { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
   .row > .seg { flex: 1 1 auto !important; flex-wrap: wrap; justify-content: center; }
   .item { border-radius: 18px; }
 </style>
@@ -1234,10 +1252,12 @@ function introStep(it) {
         ${playPair('pl')}
         <div class="wpop" hidden></div>
         <div class="hint">Tik op een woord voor uitleg</div>
+        ${toneOk(it) && canSay() ? '<button class="btn saybtn" id="sayb">🎤 Zeg het na</button><div class="saybox" id="sayx" hidden></div>' : ''}
       </div>
       <div class="actions"><div class="row"><button class="btn primary" id="go">Verder</button></div></div>`;
     bindWords(st, it);
     const pl = bindPair(st, 'pl', it.vi);
+    st.querySelector('#sayb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#sayx'); x.hidden = false; mountSay(x, it.vi); });
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
     play(it.vi, pl);
     // klanklessen: eerst horen, dan zien
@@ -1616,6 +1636,7 @@ function toneTrainer() {
     $app.innerHTML = `
       <button class="back" id="bk">← Lessen</button>
       <header><h1>Toontrainer</h1></header>
+      ${modeSwitch('hear')}
       ${msg ? `<div class="levelup">${esc(msg)}</div>` : ''}
       <div class="row" style="align-items:center;flex-wrap:wrap;margin-bottom:12px">
         <span class="seg" style="flex:none">${[2, 3, 4, 5, 6].map(n => `<button data-l="${n}" class="${st.level === n ? 'on' : ''}">${n} tonen</button>`).join('')}</span>
@@ -1642,6 +1663,7 @@ function toneTrainer() {
       <p class="center" style="margin-top:14px"><label class="muted" style="font-size:14px"><input type="checkbox" id="sf" ${showFirst ? 'checked' : ''}> Lijntje meteen laten zien (makkelijker)</label></p>`;
 
     document.getElementById('bk').onclick = () => { clearTimeout(timer); home(); };
+    $app.querySelector('[data-m=say]').onclick = () => { clearTimeout(timer); audio.pause(); sayTrainer(); };
     document.getElementById('again').onclick = playQ;
     document.getElementById('sf').onchange = e => { showFirst = e.target.checked; save('vn.tones.show', showFirst); };
     $app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st = { level: +b.dataset.l, hist: [] }; save('vn.tones', st); msg = ''; newQ(); });
@@ -1674,6 +1696,161 @@ function toneTrainer() {
       const chosen = S[q.base][i];
       playSeq([[q.word, q.v, document.getElementById('pa')], [chosen, q.v, document.getElementById('pb')]]);
     }
+  }
+  newQ();
+}
+
+// ---------- Fase 4: uitspraak, eerst de tonen ----------
+// Opnemen met de microfoon tot je stil bent (of max. 2,6 s). Tik nog eens = stoppen.
+const MIC = { busy: false, stop: null };
+async function recordVoice(onLevel, maxMs = 2600) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  await ctx.resume();
+  const sr = ctx.sampleRate, src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
+  const chunks = [], t0 = performance.now();
+  let voiced = false, quietSince = 0;
+  MIC.busy = true;
+  return new Promise(res => {
+    const stop = () => {
+      proc.onaudioprocess = null; MIC.busy = false; MIC.stop = null;
+      try { proc.disconnect(); src.disconnect(); } catch {}
+      stream.getTracks().forEach(t => t.stop()); ctx.close();
+      const n = chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(n);
+      let o = 0; for (const c of chunks) { x.set(c, o); o += c.length; }
+      res({ x, sr });
+    };
+    MIC.stop = stop;
+    proc.onaudioprocess = e => {
+      const d = new Float32Array(e.inputBuffer.getChannelData(0)); chunks.push(d);
+      let r = 0; for (const v of d) r += v * v; r = Math.sqrt(r / d.length); onLevel?.(r);
+      const now = performance.now();
+      if (r > 0.02) { voiced = true; quietSince = 0; } else if (voiced && !quietSince) quietSince = now;
+      if ((voiced && quietSince && now - quietSince > 450) || now - t0 > maxMs) stop();
+    };
+    src.connect(proc); proc.connect(ctx.destination);
+  });
+}
+// Toonhoogte per 20 ms (zelfde methode als build.py voor de stemmen), null = geen stem
+function f0Track(x, sr0) {
+  const k = Math.max(1, Math.round(sr0 / 12000)), sr = sr0 / k, y = new Float32Array(Math.floor(x.length / k));
+  for (let i = 0; i < y.length; i++) { let s = 0; for (let j = 0; j < k; j++) s += x[i * k + j]; y[i] = s / k; }
+  let mx = 0; for (const v of y) mx = Math.max(mx, Math.abs(v));
+  if (!mx) return [];
+  const win = Math.round(sr * .04), hop = Math.round(sr * .02), lo = Math.floor(sr / 400), hi = Math.floor(sr / 70);
+  const out = [], rms = [], w = new Float32Array(win);
+  for (let s = 0; s + win < y.length; s += hop) {
+    let r = 0, m = 0;
+    for (let i = 0; i < win; i++) { const v = y[s + i] / mx; r += v * v; m += v; }
+    r = Math.sqrt(r / win); m /= win; rms.push(r);
+    if (r < 0.04) { out.push(null); continue; }
+    let a0 = 0; for (let i = 0; i < win; i++) { w[i] = y[s + i] / mx - m; a0 += w[i] * w[i]; }
+    let best = -Infinity, lag = lo;
+    for (let L = lo; L < hi && L < win; L++) { let a = 0; for (let i = 0; i + L < win; i++) a += w[i] * w[i + L]; if (a > best) { best = a; lag = L; } }
+    out.push(best / (a0 || 1) > .5 ? sr / lag : null);
+  }
+  const top = Math.max(0, ...rms);
+  while (out.length && (out.at(-1) == null || rms[out.length - 1] < .3 * top)) out.pop();
+  let s0 = 0; while (s0 < out.length && (out[s0] == null || rms[s0] < .15 * top)) s0++;
+  const o = out.slice(s0);
+  for (let i = 1; i < o.length - 1; i++) {
+    const [a, b, c] = [o[i - 1], o[i], o[i + 1]];
+    if (a && b && c && Math.abs(12 * Math.log2(b / a)) > 7 && Math.abs(12 * Math.log2(b / c)) > 7) o[i] = null;
+  }
+  return o;
+}
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+const median = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+const resample = (v, n = 12) => Array.from({ length: n }, (_, i) => { const x = i * (v.length - 1) / (n - 1), a = Math.floor(x), b = Math.min(v.length - 1, a + 1); return v[a] + (v[b] - v[a]) * (x - a); });
+// voorbeelden per toon: alle opnames van ma/ba/la/me in die toon (in halve tonen t.o.v. de stem)
+let TPL;
+const toneTemplates = () => TPL ||= [0, 1, 2, 3, 4, 5].map(ti => Object.values(TONES.sets).flatMap(set => Object.keys(VOICES)
+  .map(v => AUDIO[set[ti]]?.[v]).filter(e => e?.p && e.ok !== false).map(e => e.p.filter(x => x != null).map(x => x / 2))).filter(a => a.length >= 3));
+function toneDist(u, t) { // vorm vergelijken; een klein verschil in hoogte (±1,5 halve toon) mag
+  const U = resample(u), T = resample(t);
+  const off = Math.max(-1.5, Math.min(1.5, avg(U) - avg(T)));
+  return avg(U.map((x, i) => Math.abs(x - T[i] - off))) + 0.8 * Math.abs(Math.log2(u.length / t.length));
+}
+// Beoordeel een opname: welke toon lijkt het meest, en wat kan beter?
+function judgeTone(rec, t, ti, v) {
+  const hz = f0Track(rec.x, rec.sr), vals = hz.filter(Boolean);
+  if (vals.length < 4) return { ok: null, title: 'Ik hoorde je niet goed.', msg: 'Zeg het iets langer en luider, met de telefoon dichtbij.' };
+  const med = median(vals), hist = load('vn.mypitch', []);
+  const base = median([...hist, med]);      // jouw gewone stemhoogte, wordt steeds nauwkeuriger
+  save('vn.mypitch', [...hist, med].slice(-20));
+  const p = hz.map(f => f ? Math.round(24 * Math.log2(f / base)) : null);
+  const u = vals.map(f => 12 * Math.log2(f / base));
+  const own = (AUDIO[t]?.[v]?.p || []).filter(x => x != null).map(x => x / 2);
+  const T = toneTemplates().map((list, k) => k === ti && own.length >= 3 ? [...list, own] : list);
+  const d = T.map(list => list.length ? Math.min(...list.map(tp => toneDist(u, tp))) : 99);
+  const best = d.indexOf(Math.min(...d)), near = d[ti] - d[best] < 0.35;
+  const third = a => { const k = Math.max(1, Math.floor(a.length / 3)); return [avg(a.slice(0, k)), avg(a.slice(-k))]; };
+  const [ua, uc] = third(u), [ra, rc] = own.length >= 3 ? third(own) : [0, 0], us = uc - ua, rs = rc - ra;
+  let tip = '';
+  if (ti === 5 && u.length > 16) tip = 'Maak het korter en kap het af, laag in je keel.';
+  else if (own.length < 3) tip = '';
+  else if (rs > 1.5 && us < rs - 2) tip = 'Laat je stem aan het eind meer stijgen.';
+  else if (rs < -1.5 && us > rs + 2) tip = 'Laat je stem meer zakken.';
+  else if (Math.abs(rs) <= 1.5 && Math.abs(us) > 2.5) tip = us > 0 ? 'Houd je stem vlak: je ging omhoog.' : 'Houd je stem vlak: je zakte.';
+  const set = Object.values(TONES.sets).find(s => s.includes(t));
+  const like = set ? `<b>${esc(set[best])}</b> (${TONES.names[best]}, ${T_DESC[best]})` : `<b>${TONES.names[best]}</b> (${T_DESC[best]})`;
+  const ok = best === ti || near;
+  return { ok, p,
+    title: best === ti ? shuffle(['Goed zo!', 'Mooi!', 'Giỏi quá!'])[0] : near ? 'Bijna goed!' : 'Nog niet helemaal.',
+    msg: best === ti ? `Dat klonk als ${TONES.names[ti]}: ${T_DESC[ti]}.` : near ? (tip || 'Overdrijf de toon nog wat meer.') : `Het klonk meer als ${like}. ${tip}` };
+}
+// Inspreek-blok: voorbeeldlijn (rood) en jouw lijn (blauw) over elkaar
+function mountSay(el, text, onResult) {
+  const t = vi(text), ti = toneOfSyl(t);
+  const v = AUDIO[t]?.[voice()]?.p ? voice() : Object.keys(VOICES).find(x => AUDIO[t]?.[x]?.p) || voice();
+  el.innerHTML = `<div class="duo pitch big"><div class="dref">${pitchSvg(AUDIO[t]?.[v]?.p)}</div><div class="dme"></div></div>
+    <div class="sayrow"><button class="playsm" data-a="p" aria-label="Voorbeeld">▶</button><button class="mic" data-a="m" aria-label="Inspreken">🎤</button><button class="slowbtn" data-a="s" aria-label="Langzaam">🐢</button></div>
+    <div class="sayhint muted">Luister, tik dan op 🎤 en zeg het na</div><div class="verdict"></div>`;
+  const dref = el.querySelector('.dref'), dme = el.querySelector('.dme'), hint = el.querySelector('.sayhint'), verdict = el.querySelector('.verdict'), mic = el.querySelector('.mic');
+  el.querySelector('[data-a=p]').onclick = e => play(text, e.currentTarget, v, dref);
+  el.querySelector('[data-a=s]').onclick = e => play(text, e.currentTarget, v, dref, true);
+  mic.onclick = async () => {
+    if (MIC.busy) { MIC.stop?.(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { hint.textContent = 'Opnemen werkt niet in deze browser.'; return; }
+    audio.pause();
+    mic.classList.add('rec'); hint.textContent = 'Ik luister… zeg het nu'; verdict.innerHTML = '';
+    let rec;
+    try { rec = await recordVoice(r => mic.style.setProperty('--lv', Math.min(1, r * 10).toFixed(2))); }
+    catch { mic.classList.remove('rec'); hint.textContent = 'Geen toegang tot de microfoon. Sta de microfoon toe (iPhone: Instellingen › Safari › Microfoon).'; return; }
+    mic.classList.remove('rec');
+    const r = judgeTone(rec, t, ti, v);
+    dme.innerHTML = r.p ? pitchSvg(r.p, 'alt draw') : '';
+    dref.innerHTML = pitchSvg(AUDIO[t]?.[v]?.p);
+    verdict.innerHTML = `<div class="why ${r.ok ? 'ok' : 'bad'}"><b>${r.title}</b> ${r.msg}</div>`;
+    hint.innerHTML = r.p ? '<span class="lg r"></span> voorbeeld &nbsp; <span class="lg b"></span> jij &nbsp;·&nbsp; tik 🎤 om opnieuw te proberen' : 'Tik 🎤 om opnieuw te proberen';
+    if (r.ok != null) { chime(r.ok); onResult?.(r.ok); }
+  };
+}
+const canSay = () => !!navigator.mediaDevices?.getUserMedia;
+const modeSwitch = m => `<div class="seg modes"><button data-m="hear" class="${m === 'hear' ? 'on' : ''}">👂 Horen</button><button data-m="say" class="${m === 'say' ? 'on' : ''}">🎤 Zeggen</button></div>`;
+// Toontrainer, inspreken: woord in een toon, jij zegt het na
+function sayTrainer() {
+  nav('tones'); PRACTICE = true;
+  const active = T_ORDER.slice(0, Math.max(3, tstate().level)), S = TONES.sets;
+  let q;
+  function newQ() {
+    const ti = shuffle(active)[0], base = shuffle(Object.keys(S))[0];
+    q = { ti, word: S[base][ti] };
+    const h = load('vn.say', []).slice(-10);
+    $app.innerHTML = `<header><h1>Toontrainer</h1></header>${modeSwitch('say')}
+      <div class="card tq">
+        <div class="muted" style="font-size:14px">Zeg dit woord na</div>
+        <div class="sayword">${esc(q.word)}</div>
+        <div class="saytone">${toneIcon(q.ti)} <b>${esc(TONES.names[q.ti])}</b> · ${T_DESC[q.ti]}</div>
+        <div id="say"></div>
+        <div class="dots">${Array.from({ length: 10 }, (_, k) => `<i class="${h[k] === 1 ? 'g' : h[k] === 0 ? 'r' : ''}"></i>`).join('')}</div>
+      </div>
+      <button class="btn primary block" id="nx" style="margin-top:14px">Volgende woord →</button>
+      <p class="center muted" style="font-size:13px;margin-top:12px">${canSay() ? 'Werkt het best in een stille ruimte. Overdrijf de toon gerust. De app vergelijkt jouw toonlijn met de stemmen: een richtlijn, geen examen.' : 'Opnemen werkt niet in deze browser.'}</p>`;
+    mountSay(document.getElementById('say'), q.word, ok => save('vn.say', [...load('vn.say', []), ok ? 1 : 0].slice(-10)));
+    document.getElementById('nx').onclick = newQ;
+    $app.querySelector('[data-m=hear]').onclick = toneTrainer;
+    play(q.word, null, voice(), document.querySelector('#say .dref'));
   }
   newQ();
 }
