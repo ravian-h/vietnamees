@@ -932,6 +932,19 @@ function bindWords(root, it) {
   });
 }
 const itemIdx = it => +it.id.split(':')[1];
+// klankwoorden: "o · open o, zoals in 'zorg' (to = groot)" -> klank, beschrijving, betekenis
+const KLANK_RE = /^(.+?) · (.+?)\s*\(([^()=]+?) = ([^()]+)\)\s*$/;
+const meanOf = it => (it.nl.match(KLANK_RE) || [])[4] || it.nl;        // alleen de betekenis
+const askOf = it => { const m = it.nl.match(KLANK_RE); return m ? m[2] : it.nl; };   // beschrijving zonder het antwoord
+const isKlank = it => KLANK_RE.test(it.nl);
+// lettergrepen zonder betekenis (bờ = 'b'): daar vraag je naar de letter, niet naar een vertaling
+const isLetter = it => String(it.lesson.id).startsWith('klank') && !isKlank(it) && (/^[^ ]{1,3}( · | - )/.test(it.nl) || /^[^ ]{1,3}$/.test(it.nl) && /ờ$/.test(vi(it.vi)));
+const kindOf = it => isKlank(it) ? 'k' : isLetter(it) ? 'l' : 'w';
+// keuzes van dezelfde soort: klinkerwoorden bij klinkerwoorden, letters bij letters
+function sameKindPool(it, pool) {
+  const k = kindOf(it), p = pool.filter(o => kindOf(o) === k);
+  return k === 'w' || p.length >= 4 ? p : [...p, ...it.lesson.items.map((_, i) => allItems().find(o => o.lesson === it.lesson && itemIdx(o) === i)).filter(o => o && kindOf(o) === k && !p.includes(o))];
+}
 const tipFor = it => (it.lesson.tips || []).find(t => t.items?.includes(itemIdx(it)));
 const multi = it => realToks(it).length >= 2 && !(it.tok || []).some(t => !t.k);
 // toon van een lettergreep uit het toonteken (0 ngang, 1 huyền, 2 sắc, 3 hỏi, 4 ngã, 5 nặng)
@@ -1670,14 +1683,14 @@ function exStep(it, type) {
     const pool = choicePool(it);
     // in Hà Nội klinken d/r en s/x hetzelfde: nooit samen als keuze
     const SAME = [['dờ', 'rờ'], ['sờ', 'xờ']], same = (a, b) => SAME.some(g => g.includes(a) && g.includes(b));
-    const others = shuffle(pool.filter(o => o.id !== it.id && vi(o.vi) !== vi(it.vi) && o.nl !== it.nl && !same(o.vi, it.vi))).slice(0, 3);
+    const others = shuffle(sameKindPool(it, pool).filter(o => o.id !== it.id && vi(o.vi) !== vi(it.vi) && o.nl !== it.nl && meanOf(o) !== meanOf(it) && !same(o.vi, it.vi))).slice(0, 3);
     const opts = shuffle([it, ...others]);
-    const ask = { vi: 'Wat betekent dit?', nl: 'Hoe zeg je dit in het Vietnamees?', listen: 'Wat hoor je?' }[type];
+    const ask = { vi: isLetter(it) ? 'Welke letter is dit?' : 'Wat betekent dit?', nl: isKlank(it) ? 'Welk woord heeft deze klank?' : isLetter(it) ? 'Welke lettergreep hoort hierbij?' : 'Hoe zeg je dit in het Vietnamees?', listen: 'Wat hoor je?' }[type];
     const prompt = type === 'vi' ? `<div class="prompt" style="margin-bottom:10px">${esc(vi(it.vi))}</div>${playPair('rep')}`
-      : type === 'nl' ? `<div class="prompt" style="font-size:22px">${esc(it.nl)}</div>`
+      : type === 'nl' ? `<div class="prompt" style="font-size:22px">${esc(askOf(it))}</div>`
       : playPair('rep');
     st.innerHTML = `<div class="kicker">${ask}</div><div class="card q">${prompt}</div>
-      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${esc(type === 'vi' ? o.nl : vi(o.vi))}</button>`).join('')}</div>
+      <div class="opts">${opts.map((o, k) => `<button class="card opt" data-k="${k}">${esc(type === 'vi' ? meanOf(o) : vi(o.vi))}</button>`).join('')}</div>
       ${checkBar}`;
     const chk = st.querySelector('#chk');
     let sel = null;
@@ -1762,10 +1775,10 @@ function quiz(i, listen) {
     nav(null); PRACTICE = true;
     if (n >= qs.length) return finish(`${score} van de ${qs.length} goed`, score === qs.length ? '🏆' : score >= qs.length * .7 ? '🎉' : '💪', () => lesson(i));
     const { it, type, opts } = qs[n];
-    const ask = { vi: 'Wat betekent', nl: 'Hoe zeg je in het Vietnamees', listen: 'Wat hoor je?' }[type];
-    const prompt = type === 'vi' ? esc(vi(it.vi)) : type === 'nl' ? esc(it.nl)
+    const ask = { vi: 'Wat betekent', nl: isKlank(it) ? 'Welk woord heeft deze klank:' : 'Hoe zeg je in het Vietnamees', listen: 'Wat hoor je?' }[type];
+    const prompt = type === 'vi' ? esc(vi(it.vi)) : type === 'nl' ? esc(askOf(it))
       : `<button class="playbig" id="rep">▶</button>`;
-    const label = o => type === 'vi' ? esc(o.nl) : esc(vi(o.vi));
+    const label = o => type === 'vi' ? esc(meanOf(o)) : esc(vi(o.vi));
     $app.innerHTML = `
       <button class="back" onclick="lesson(${i})">← Stoppen</button>
       <div class="progress"><i style="width:${100 * n / qs.length}%"></i></div>
