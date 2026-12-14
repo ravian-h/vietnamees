@@ -489,6 +489,15 @@
   .ldone { display: flex; align-items: center; gap: 12px; text-align: left; margin: 4px 0 14px; padding: 12px 14px; border-radius: 18px; color: #fff;
     background: linear-gradient(135deg, #27c29a, #119174); box-shadow: 0 10px 24px -12px #119174; animation: rise .5s .2s both; }
   .ldone > span { font-size: 34px; animation: bob 2s ease-in-out infinite; } .ldone b { display: block; font-size: 17px; } .ldone small { opacity: .9; }
+  .search { width: 100%; font: inherit; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); margin-bottom: 10px; outline: none; }
+  .search:focus { border-color: #4c6ef5; }
+  .wfilter { display: flex; width: 100%; margin-bottom: 12px; } .wfilter button { flex: 1; padding: 6px 2px; font-size: 13px; white-space: nowrap; } .wfilter i { font-style: normal; opacity: .6; font-size: 12px; }
+  .wlist { display: flex; flex-direction: column; gap: 6px; }
+  .wrow { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); animation: rise .3s both; }
+  .wdot { flex: none; width: 10px; height: 10px; border-radius: 50%; } .wdot.zwak { background: #ff922b; } .wdot.redelijk { background: var(--gold); } .wdot.sterk { background: var(--green); }
+  .wtx { flex: 1; min-width: 0; display: flex; flex-direction: column; } .wtx b { font-size: 17px; } .wtx span { font-size: 14px; color: var(--muted); }
+  .wpl { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--red-soft); color: var(--red); }
+  .wrow.playing .wpl { background: var(--red); color: #fff; }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -677,6 +686,36 @@ function grade(item, result) { // result: 'bad' | 'ok' | 'good'
   srs[item.id] = s; save('vn.srs', srs);
 }
 
+// ---------- Mijn woorden: alles wat je geleerd hebt, met hoe sterk je het kent ----------
+function wordsScreen(filter = 'all', query = '') {
+  nav('home');
+  const mine = allItems().filter(it => srs[it.id]);
+  const lvl = it => { const s = srs[it.id]; return (s.box || 0) >= 3 ? 'sterk' : (s.box || 0) >= 1 && !(s.miss > 1 && s.box < 2) ? 'redelijk' : 'zwak'; };
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+  const draw = () => {
+    const q = norm(query);
+    const list = mine.filter(it => (filter === 'all' || lvl(it) === filter) && (!q || norm(vi(it.vi)).includes(q) || norm(it.nl).includes(q)));
+    const n = k => mine.filter(it => lvl(it) === k).length;
+    $app.querySelector('#wl').innerHTML = list.length ? list.map(it => `<button class="wrow" data-w="${it.id}"><span class="wdot ${lvl(it)}"></span>
+      <span class="wtx"><b>${esc(vi(it.vi))}</b><span>${esc(it.nl)}</span></span><span class="wpl">▶</span></button>`).join('')
+      : `<p class="center muted">${mine.length ? 'Niets gevonden.' : 'Nog geen woorden. Oefen een deel, dan verschijnen ze hier.'}</p>`;
+    $app.querySelectorAll('[data-f]').forEach(b => { b.classList.toggle('on', b.dataset.f === filter); const k = b.dataset.f; b.querySelector('i').textContent = k === 'all' ? mine.length : n(k); });
+    $app.querySelectorAll('.wrow').forEach(b => b.onclick = () => play(mine.find(it => it.id === b.dataset.w).vi, b));
+  };
+  $app.innerHTML = `<button class="back" id="bk">← Terug</button>
+    <header><h1>Mijn woorden<small>Tik op een woord om het te horen</small></h1>${voiceBtn()}</header>
+    <input class="search" id="q" type="search" placeholder="Zoek in het Vietnamees of Nederlands" value="${esc(query)}" autocomplete="off">
+    <div class="seg wfilter">${[['all', 'Alles'], ['zwak', 'Zwak'], ['redelijk', 'Redelijk'], ['sterk', 'Sterk']].map(([k, t]) => `<button data-f="${k}">${t} <i></i></button>`).join('')}</div>
+    <div id="wl" class="wlist"></div>
+    ${mine.length ? '<button class="btn primary block" id="wrev" style="margin-top:14px">🔁 Oefen je zwakste woorden</button>' : ''}`;
+  document.getElementById('bk').onclick = home;
+  document.getElementById('q').oninput = e => { query = e.target.value; draw(); };
+  $app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+  document.getElementById('wrev')?.addEventListener('click', review);
+  bindVoice();
+  draw();
+}
+
 // ---------- slimme progressie ----------
 // Geheugen per regel: de laatste 8 antwoorden op oefeningen bij die regel
 let rules = load('vn.rules', {});
@@ -769,7 +808,7 @@ function home() {
         <b>${esc(partName(cl, cp))}</b><span>${esc(cl.title)}</span></span></button>
       <div class="hstats">
         <button class="hs ${due ? 'hot' : ''}" id="hrev"><b>${due}</b><span>te herhalen</span></button>
-        <span class="hs"><b>${words}</b><span>woorden</span></span>
+        <button class="hs" id="hwords"><b>${words}</b><span>woorden</span></button>
         <span class="hs"><b>${ldone}/${LESSONS.length}</b><span>lessen af</span></span>
       </div>
     </section>
@@ -792,6 +831,7 @@ function home() {
     requestAnimationFrame(step);
   });
   document.getElementById('cont').onclick = () => startPart(ci, cp);
+  document.getElementById('hwords').onclick = () => wordsScreen();
   document.getElementById('hrev').onclick = startReview;
   document.getElementById('weak')?.addEventListener('click', () => practiceRule(weak));
   $app.querySelectorAll('.node').forEach(b => b.onclick = () => {
