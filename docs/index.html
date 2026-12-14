@@ -527,6 +527,7 @@
   }
   .combo { flex: none; font-weight: 900; font-size: 15px; color: #e8590c; background: #fff4e6; border-radius: 999px; padding: 4px 10px; animation: pop .4s cubic-bezier(.2,1.8,.4,1); }
   @media (prefers-color-scheme: dark) { .combo { background: #3a2a1c; color: #ffa94d; } }
+  .heard { margin-top: 6px; font-size: 18px; font-weight: 800; } .heard .hit { color: var(--green); } .heard .miss { color: var(--red); text-decoration: underline wavy; }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -1402,11 +1403,13 @@ function introStep(it) {
         ${playPair('pl')}
         <div class="wpop" hidden></div>
         <div class="hint">Tik op een woord voor uitleg</div>
-        ${toneOk(it) && canSay() ? '<button class="btn saybtn" id="sayb">🎤 Zeg het na</button><div class="saybox" id="sayx" hidden></div>' : ''}
+        ${toneOk(it) && canSay() ? '<button class="btn saybtn" id="sayb">🎤 Zeg het na</button><div class="saybox" id="sayx" hidden></div>'
+          : SRec && /\s/.test(vi(it.vi).trim()) ? '<button class="btn saybtn" id="spkb">🗣 Zeg de zin</button><div class="saybox" id="spkx" hidden></div>' : ''}
       </div>
       <div class="actions"><div class="row"><button class="btn primary" id="go">Verder</button></div></div>`;
     bindWords(st, it);
     const pl = bindPair(st, 'pl', it.vi);
+    st.querySelector('#spkb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#spkx'); x.hidden = false; mountSpeak(x, it.vi); });
     st.querySelector('#sayb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#sayx'); x.hidden = false; mountSay(x, it.vi); });
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
     play(it.vi, pl);
@@ -2003,13 +2006,103 @@ function mountSay(el, text, onResult) {
     catch { mic.classList.remove('rec'); hint.textContent = 'Geen toegang tot de microfoon. Sta de microfoon toe (iPhone: Instellingen › Safari › Microfoon).'; return; }
     mic.classList.remove('rec');
     const r = judgeTone(rec, t, ti, v);
+    const vw = r.ok != null ? judgeVowel(rec, t) : null;
     dme.innerHTML = r.p ? pitchSvg(r.p, 'alt draw') : '';
     dref.innerHTML = pitchSvg(AUDIO[t]?.[v]?.p);
-    verdict.innerHTML = `<div class="why ${r.ok ? 'ok' : 'bad'}"><b>${r.title}</b> ${r.msg}</div>`;
+    verdict.innerHTML = `<div class="why ${r.ok ? 'ok' : 'bad'}"><b>Toon: ${r.title}</b> ${r.msg}</div>`
+      + (vw ? `<div class="why ${vw.ok ? 'ok' : 'bad'}" style="margin-top:6px"><b>Klinker:</b> ${vw.msg}</div>` : '');
     hint.innerHTML = r.p ? '<span class="lg r"></span> voorbeeld &nbsp; <span class="lg b"></span> jij &nbsp;·&nbsp; tik 🎤 om opnieuw te proberen' : 'Tik 🎤 om opnieuw te proberen';
     if (r.ok != null) { chime(r.ok); onResult?.(r.ok); }
   };
 }
+// ---------- klinkers meten: de resonanties van je mond (formanten F1/F2) ----------
+// alleen rond (u, ô) tegen gespreid (ư, ơ): dat is betrouwbaar te meten met de tweede resonantie (F2)
+const VOWEL_TIP = {
+  'ư': 'je ư klonk als u (oe). Spreid je lippen alsof je glimlacht en zeg dan oe.',
+  'u': 'je u klonk als ư. Maak je lippen rond, zoals bij oe.',
+  'ơ': 'je ơ klonk als ô (oo). Lippen niet rond: een ontspannen "uh".',
+  'ô': 'je ô klonk als ơ. Maak je lippen rond: oo, zoals in boot.',
+};
+function vowelOf(t) {
+  const s = t.toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC').replace(/^(qu|gi)/, '');
+  const v = s.match(/[aăâeêioôơuưy]/g);
+  return v && v.length === 1 && 'uưôơ'.includes(v[0]) ? v[0] : null;
+}
+function formants(x, sr0) {
+  const k = Math.max(1, Math.round(sr0 / 10000)), sr = sr0 / k, y = new Float32Array(Math.floor(x.length / k));
+  for (let i = 0; i < y.length; i++) { let s = 0; for (let j = 0; j < k; j++) s += x[i * k + j]; y[i] = s / k; }
+  const win = Math.round(sr * .03), hop = Math.round(sr * .01), fr = [];
+  let top = 0;
+  for (let s = 1; s + win < y.length; s += hop) { let r = 0; for (let i = 0; i < win; i++) r += y[s + i] ** 2; r = Math.sqrt(r / win); fr.push([s, r]); top = Math.max(top, r); }
+  const voiced = fr.filter(f => f[1] > .35 * top), mid = voiced.slice(Math.floor(voiced.length * .25), Math.ceil(voiced.length * .75));
+  const F1 = [], F2 = [], P = 12, w = new Float64Array(win);
+  for (const [s] of mid) {
+    for (let i = 0; i < win; i++) w[i] = (y[s + i] - .97 * y[s + i - 1]) * (.54 - .46 * Math.cos(2 * Math.PI * i / (win - 1)));
+    const R = []; for (let L = 0; L <= P; L++) { let a = 0; for (let i = 0; i + L < win; i++) a += w[i] * w[i + L]; R.push(a); }
+    if (!R[0]) continue;
+    let a = [1], e = R[0];                       // Levinson-Durbin
+    for (let i = 1; i <= P; i++) {
+      let acc = R[i]; for (let j = 1; j < i; j++) acc += a[j] * R[i - j];
+      const kk = -acc / e, b = [...a, 0];
+      for (let j = 1; j < i; j++) b[j] = a[j] + kk * a[i - j];
+      b[i] = kk; a = b; e *= 1 - kk * kk;
+    }
+    const env = [];
+    for (let f = 0; f <= 4000; f += 20) {
+      const om = 2 * Math.PI * f / sr; let re = 0, im = 0;
+      a.forEach((c, m) => { re += c * Math.cos(om * m); im -= c * Math.sin(om * m); });
+      env.push([f, -Math.log(re * re + im * im)]);
+    }
+    const peaks = env.filter((p, i) => i > 0 && i < env.length - 1 && p[1] > env[i - 1][1] && p[1] >= env[i + 1][1]).map(p => p[0]);
+    const f1 = peaks.find(f => f >= 200 && f <= 1100), f2 = peaks.find(f => f1 && f > f1 + 150 && f >= 550 && f <= 3200);
+    if (f1 && f2) { F1.push(f1); F2.push(f2); }
+  }
+  return F1.length >= 2 ? [median(F1), median(F2)] : null;
+}
+function judgeVowel(rec, t) {
+  const target = vowelOf(t); if (!target) return null;
+  const fm = formants(rec.x, rec.sr); if (!fm || fm[1] > 2000) return null;   // niet goed te meten: geen oordeel
+  const hist = load('vn.mypitch', []), high = hist.length && median(hist) > 165;
+  const T = high ? 1150 : 980, spread = fm[1] > T, wantSpread = 'ươ'.includes(target);
+  const ex = { 'ư': 'ư', 'u': 'u', 'ơ': 'ơ', 'ô': 'ô' }[target];
+  return spread === wantSpread ? { ok: true, msg: `je ${ex} klonk goed (lippen ${wantSpread ? 'gespreid' : 'rond'}).` } : { ok: false, msg: VOWEL_TIP[target] };
+}
+
+// ---------- zinnen: verstaat je iPhone je? (spraakherkenning van Apple, online) ----------
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const sylls = t => t.toLowerCase().normalize('NFC').replace(/[.,?!…"]/g, ' ').trim().split(/\s+/).filter(Boolean);
+function mountSpeak(el, text) {
+  el.innerHTML = `<div class="sayrow"><button class="playsm" data-a="p" aria-label="Voorbeeld">▶</button><button class="mic" data-a="m" aria-label="Inspreken">🗣</button></div>
+    <div class="sayhint muted">Luister, tik dan op 🗣 en zeg de hele zin</div><div class="verdict"></div>`;
+  const mic = el.querySelector('.mic'), hint = el.querySelector('.sayhint'), verdict = el.querySelector('.verdict');
+  el.querySelector('[data-a=p]').onclick = e => play(text, e.currentTarget);
+  let r = null;
+  mic.onclick = () => {
+    if (r) { r.stop(); return; }
+    audio.pause();
+    r = new SRec(); r.lang = 'vi-VN'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+    mic.classList.add('rec'); hint.textContent = 'Ik luister… zeg de zin'; verdict.innerHTML = '';
+    r.onresult = e => {
+      const want = sylls(vi(text));
+      const scored = [...e.results[0]].map(a => { const got = sylls(a.transcript); return { got, hit: want.map(w => got.includes(w)) }; })
+        .sort((a, b) => b.hit.filter(Boolean).length - a.hit.filter(Boolean).length);
+      const { got, hit } = scored[0], n = hit.filter(Boolean).length, ok = n === want.length || (want.length > 4 && n / want.length >= .8);
+      verdict.innerHTML = `<div class="why ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Verstaan!' : n ? 'Deels verstaan.' : 'Niet verstaan.'}</b>
+        Je iPhone hoorde: <i>${esc(got.join(' ') || '…')}</i><div class="heard">${want.map((w, i) => `<span class="${hit[i] ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ')}</div>
+        ${ok ? '' : '<small>Rood = niet herkend. Let op de toon en de klinker van die woorden.</small>'}</div>`;
+      chime(ok);
+    };
+    r.onerror = e => {
+      hint.textContent = { 'not-allowed': 'Geen toegang tot microfoon of spraakherkenning. Sta het toe in de instellingen van je iPhone.',
+        'service-not-allowed': 'Spraakherkenning staat uit. Zet Dicteren aan (Instellingen › Algemeen › Toetsenbord).',
+        'network': 'Spraakherkenning heeft internet nodig.', 'no-speech': 'Ik hoorde niets. Probeer het nog eens.',
+        'language-not-supported': 'Vietnamese spraakherkenning wordt hier niet ondersteund.' }[e.error] || 'Spraakherkenning lukte niet (' + e.error + ').';
+    };
+    r.onend = () => { mic.classList.remove('rec'); r = null; if (hint.textContent.startsWith('Ik luister')) hint.textContent = 'Tik op 🗣 om het nog eens te proberen'; };
+    try { r.start(); } catch { mic.classList.remove('rec'); r = null; hint.textContent = 'Spraakherkenning kon niet starten.'; }
+  };
+}
+
 const canSay = () => !!navigator.mediaDevices?.getUserMedia;
 const modeSwitch = m => `<div class="seg modes"><button data-m="hear" class="${m === 'hear' ? 'on' : ''}">👂 Horen</button><button data-m="say" class="${m === 'say' ? 'on' : ''}">🎤 Zeggen</button></div>`;
 // Toontrainer, inspreken: woord in een toon, jij zegt het na
