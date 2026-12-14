@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Học tiếng Việt</title>
-<meta name="theme-color" content="#fff6ee">
+<meta name="theme-color" content="#fff6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14111b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -479,7 +480,7 @@
   @keyframes micPulse { 50% { transform: scale(1.06); } }
   .continue .cplay { animation: nudge 2.6s ease-in-out infinite; }
   @keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.12); } 90% { transform: scale(.96); } }
-  .lemoji { display: inline-block; animation: bob 3s ease-in-out infinite; }
+  .lemoji { display: block; width: max-content; animation: bob 3s ease-in-out infinite; }
   @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
   .count { display: inline-block; }
   @media (prefers-reduced-motion: reduce) {
@@ -500,6 +501,30 @@
   .wrow.playing .wpl { background: var(--red); color: #fff; }
   .opt.t2 { display: flex; align-items: center; gap: 12px; }
   .t2i { display: inline-flex; gap: 2px; flex: none; } .t2i .ticon { width: 32px; height: 20px; } .t2i .ticon path { stroke: var(--red); }
+  /* ===== donkere modus (volgt de iPhone) ===== */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14111b; --card: #221d2c; --ink: #f2edf9; --muted: #a89fb7; --line: #3a3347;
+      --red-soft: #3f1f27; --green-soft: #173527; --shadow: 0 1px 1px rgba(0,0,0,.3), 0 10px 28px -12px rgba(0,0,0,.7); color-scheme: dark; }
+    body { background: radial-gradient(900px 420px at 50% -160px, #4a1f2a 0%, transparent 70%), var(--bg); }
+    .continue, .weakcard, .ahint { background: var(--card); color: var(--ink); }
+    .intro, .wpop, .goalbox { background: #2c2433; border-color: #4a3d52; }
+    .gbar { background: #3a3046; }
+    .tabbar { background: rgba(34,29,44,.82); box-shadow: 0 10px 30px -10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06); }
+    .tabbar i { box-shadow: 0 0 0 2px var(--card); }
+    .actions { background: linear-gradient(rgba(20,17,27,0), var(--bg) 35%); }
+    .opt.sel, .topt.sel, .pb.sel, .tile.sel { background: #26305a; }
+    .blk, .blk small { color: #1d1730; }
+    .bub.me { background: #3f1f27; border-color: #6b2c36; }
+    .topbar .progress, .progress { background: #2e2838; }
+    .tc { filter: saturate(1.2) brightness(.95); }
+    .wi { background: #3a2a1c; } .weakcard { border-color: #6b4a1e; box-shadow: 0 4px 0 #6b4a1e; }
+    .str.zwak { background: #3a2a1c; } .str.redelijk { background: #39321a; }
+    .node.cur .ring { box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--cha), var(--shadow); }
+    .sheet.ok { background: #173527; } .sheet.bad { background: #3f1f27; }
+    .rate .ok { background: #39321a; border-color: #5a4c1e; color: #ffd43b; }
+    .levelup { color: #1d1730; }
+    .search { background: var(--card); color: var(--ink); }
+  }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
