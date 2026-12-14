@@ -1362,7 +1362,8 @@ function setup() {
           <span class="seg"><button data-i="1" class="${!s.skipIntro ? 'on' : ''}">Laten zien</button><button data-i="0" class="${s.skipIntro ? 'on' : ''}">Overslaan</button></span>
         </div>`}
         <button class="btn primary block" id="ok" ${s.role ? '' : 'disabled'}>${first ? 'Beginnen' : 'Opslaan'}</button>
-        ${first ? '' : '<p class="center"><button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>'}
+        ${first ? '' : `<p class="center"><button class="muted" id="upd" style="font-size:13px;text-decoration:underline" onclick="forceUpdate()">🔄 App bijwerken</button>
+          &nbsp;·&nbsp; <button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>`}
       </div>`;
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
@@ -1382,8 +1383,20 @@ settings ? home() : setup();
 // Offline werken + automatisch bijwerken als er een nieuwe versie online staat
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js');
+  // updateViaCache 'none': sw.js altijd vers ophalen; bij elke keer openen kijken of er iets nieuws is
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => reg.update().catch(() => {});
+    check();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+}
+// noodknop in de instellingen: alles opnieuw ophalen
+async function forceUpdate() {
+  if (!confirm('De app opnieuw van internet halen? Je voortgang blijft bewaard.')) return;
+  for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister();
+  for (const k of await caches.keys()) await caches.delete(k);
+  location.reload();
 }
 </script>
 </body>

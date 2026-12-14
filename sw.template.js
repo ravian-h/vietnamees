@@ -3,8 +3,35 @@ const VERSION = "__VERSION__";
 const FILES = __FILES__;
 const CACHE = "vn-" + VERSION;
 
+// Nieuwe versie klaarzetten. Audio-bestanden hebben een hash in de naam en veranderen
+// dus nooit: die nemen we over uit de oude cache. Alleen wat nieuw is, wordt gedownload.
+// Eén mislukt audiobestand breekt de update niet af (dat haalt de app later gewoon online).
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const old = (await caches.keys()).filter(k => k.startsWith("vn-") && k !== CACHE);
+    const oldCaches = await Promise.all(old.map(k => caches.open(k)));
+    const core = FILES.filter(f => !f.startsWith("audio/"));
+    const audio = FILES.filter(f => f.startsWith("audio/"));
+    // kern (index.html, data.js, ...) altijd vers ophalen, langs de browsercache heen
+    await Promise.all(core.map(async f => {
+      const r = await fetch(f, { cache: "reload" });
+      if (!r.ok) throw new Error(f + " " + r.status);
+      await cache.put(f, r);
+    }));
+    let i = 0;
+    const worker = async () => {
+      while (i < audio.length) {
+        const f = audio[i++];
+        if (await cache.match(f)) continue;
+        let hit = null;
+        for (const c of oldCaches) { hit = await c.match(f); if (hit) break; }
+        try { await cache.put(f, hit || await fetch(f)); } catch (err) { /* later online */ }
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", e => {
