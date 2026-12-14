@@ -494,42 +494,6 @@
       "g": "Vietnam(ees)",
       "n": "Người Việt = Vietnamees (persoon), tiếng Việt = Vietnamees (taal)."
     },
-    "a": {
-      "g": "a (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "e": {
-      "g": "e (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "ê": {
-      "g": "ê (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "i": {
-      "g": "i (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "o": {
-      "g": "o (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "ô": {
-      "g": "ô (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "ơ": {
-      "g": "ơ (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "u": {
-      "g": "u (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
-    "ư": {
-      "g": "ư (letter)",
-      "n": "Zo spreek je de letter uit als je het alfabet opzegt."
-    },
     "bờ": {
       "g": "b (letter)",
       "n": "Zo spreek je de letter uit als je het alfabet opzegt."
@@ -619,6 +583,30 @@
     "ơi": {
       "g": "hé! (roepen)",
       "n": "Roepwoordje na een naam of aanspreekwoord: Em ơi! = Hé, schat! Ook: Ja? als iemand jou roept."
+    },
+    "ta": {
+      "g": "wij / ik (informeel)"
+    },
+    "thu": {
+      "g": "herfst"
+    },
+    "xe": {
+      "g": "auto / brommer / fiets"
+    },
+    "bê": {
+      "g": "kalf"
+    },
+    "to": {
+      "g": "groot"
+    },
+    "cô": {
+      "g": "juf / tante / jij (tegen een jongere vrouw)"
+    },
+    "bơ": {
+      "g": "boter / avocado"
+    },
+    "tư": {
+      "g": "vier (bij tellen, bijv. thứ tư = woensdag)"
     }
   }
 }

@@ -6,50 +6,50 @@
       "title": "Klinkers & drie tonen",
       "emoji": "🔤",
       "klank": true,
-      "intro": "Vietnamees schrijft met 29 letters: het gewone alfabet zonder f, j, w en z, plus 7 letters met een hoedje, haakje of streepje. Je spreekt bijna altijd uit wat er staat. Je begint zoals Vietnamese kinderen: met de klinkers, en meteen de eerste tonen. Luister eerst, kijk daarna.",
+      "intro": "Vietnamees schrijft met 29 letters: het gewone alfabet zonder f, j, w en z, plus 7 letters met een hoedje, haakje of streepje. Je spreekt bijna altijd uit wat er staat. Je begint zoals Vietnamese kinderen: met de klinkers, en meteen de eerste tonen. Elke klinker hoor je in een kort woord. Let op de klinker, de betekenis hoef je nog niet te onthouden. Luister eerst, kijk daarna.",
       "items": [
         {
-          "vi": "a",
-          "nl": "a · aa, zoals in 'raam'",
+          "vi": "ta",
+          "nl": "a · aa, zoals in 'raam' (ta = wij)",
           "note": "Open en lang."
         },
         {
-          "vi": "i",
-          "nl": "i · ie, zoals in 'zien'"
+          "vi": "đi",
+          "nl": "i · ie, zoals in 'zien' (đi = gaan)"
         },
         {
-          "vi": "u",
-          "nl": "u · oe, zoals in 'boek'",
+          "vi": "thu",
+          "nl": "u · oe, zoals in 'boek' (thu = herfst)",
           "note": "Altijd 'oe', nooit de Nederlandse u."
         },
         {
-          "vi": "e",
-          "nl": "e · open è, zoals in 'crème'",
+          "vi": "xe",
+          "nl": "e · open è, zoals in 'crème' (xe = auto, brommer)",
           "note": "Open zoals in 'pet', maar lang aangehouden."
         },
         {
-          "vi": "ê",
-          "nl": "ê · ee, zoals in 'mee'",
+          "vi": "bê",
+          "nl": "ê · ee, zoals in 'mee' (bê = kalf)",
           "note": "Een hoedje maakt er een andere letter van. Gesloten, zonder 'j' erachter."
         },
         {
-          "vi": "o",
-          "nl": "o · open o, lang, zoals in 'zorg'",
+          "vi": "to",
+          "nl": "o · open o, lang, zoals in 'zorg' (to = groot)",
           "note": "Open zoals in 'pot', maar lang aangehouden."
         },
         {
-          "vi": "ô",
-          "nl": "ô · oo, zoals in 'boot'",
+          "vi": "cô",
+          "nl": "ô · oo, zoals in 'boot' (cô = juf, tante)",
           "note": "Gesloten, zonder 'w' erachter."
         },
         {
-          "vi": "ơ",
-          "nl": "ơ · lange 'uh'",
+          "vi": "bơ",
+          "nl": "ơ · lange 'uh' (bơ = boter, avocado)",
           "note": "Zoals de e in 'de', maar lang aangehouden. Lippen niet ronden."
         },
         {
-          "vi": "ư",
-          "nl": "ư · oe met gespreide lippen",
+          "vi": "tư",
+          "nl": "ư · oe met gespreide lippen (tư = vier, bij tellen)",
           "note": "Zeg 'oe' en glimlach erbij. Die klank kent het Nederlands niet."
         },
         {
