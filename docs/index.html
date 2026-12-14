@@ -1440,8 +1440,8 @@ function introStep(it) {
       <div class="actions"><div class="row"><button class="btn primary" id="go">Verder</button></div></div>`;
     bindWords(st, it);
     const pl = bindPair(st, 'pl', it.vi);
-    st.querySelector('#spkb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#spkx'); x.hidden = false; mountSpeak(x, it.vi); });
-    st.querySelector('#sayb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#sayx'); x.hidden = false; mountSay(x, it.vi); });
+    st.querySelector('#spkb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#spkx'); x.hidden = false; mountSpeak(x, it.vi); x.querySelector('.mic')?.click(); });
+    st.querySelector('#sayb')?.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.remove(); const x = st.querySelector('#sayx'); x.hidden = false; mountSay(x, it.vi); x.querySelector('.mic')?.click(); });
     st.querySelector('#go').onclick = () => { if (!(srs[it.id]?.box)) grade(it, 'ok'); done(null); };
     play(it.vi, pl);
     // klanklessen: eerst horen, dan zien
