@@ -974,11 +974,18 @@ function pairsStep(items) {
   return { ex: true, draw(st, done) {
     const again = this.again;
     const seenVi = new Set(), seenNl = new Set();
-    const set = shuffle(items).filter(it => !seenVi.has(vi(it.vi)) && !seenNl.has(it.nl) && seenVi.add(vi(it.vi)) && seenNl.add(it.nl)).slice(0, 5);
+    // één soort per rondje: woorden met hun betekenis, of lettergrepen met hun letter
+    const lets = items.filter(isLetter), words = items.filter(x => !isLetter(x));
+    const pick = lets.length >= 3 && words.length >= 3 ? shuffle([lets, words])[0] : lets.length > words.length ? lets : words;
+    const letters = pick === lets;
     const mode = shuffle(['mean', 'sound'])[0];
+    // luisteren: klanken die in Hà Nội hetzelfde klinken (d/r, s/x) nooit samen
+    const sk = w => ({ 'rờ': 'dờ', 'xờ': 'sờ' })[w] || w;
+    const set = shuffle(pick).filter(it => { const k = mode === 'sound' ? sk(vi(it.vi)) : vi(it.vi);
+      return !seenVi.has(k) && !seenNl.has(meanOf(it)) && seenVi.add(k) && seenNl.add(meanOf(it)); }).slice(0, 5);
     const L = shuffle(set), R = shuffle(set);
     st.innerHTML = `<div class="kicker">${mode === 'mean' ? 'Zoek de paren' : 'Wat hoor je? Zoek de paren'}</div>
-      <p class="muted" style="margin:0 0 12px;font-size:14px">${mode === 'mean' ? 'Tik links een Vietnamees woord en rechts de betekenis.' : 'Tik links op een geluid en rechts op het woord dat je hoort.'}</p>
+      <p class="muted" style="margin:0 0 12px;font-size:14px">${mode === 'mean' ? (letters ? 'Tik links een lettergreep en rechts de letter waarmee hij begint.' : 'Tik links een Vietnamees woord en rechts de betekenis.') : 'Tik links op een geluid en rechts op het woord dat je hoort.'}</p>
       <div class="pairs">
         <div class="col">${L.map((it, k) => `<button class="card pb ${mode === 'mean' ? 'vi' : 'snd'}" data-l="${k}">${mode === 'mean' ? esc(vi(it.vi)) : '🔊'}</button>`).join('')}</div>
         <div class="col">${R.map((it, k) => `<button class="card pb ${mode === 'sound' ? 'vi' : ''}" data-r="${k}">${esc(mode === 'mean' ? meanOf(it) : vi(it.vi))}</button>`).join('')}</div>
