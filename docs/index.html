@@ -1499,7 +1499,9 @@ function exStep(it, type) {
       result = ok ? 'ok' : 'bad';
       chime(ok);
       if (!again) grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
-      const rule = tipFor(it);
+      // in de klanklessen gaan de regels over klanken: bij een vertaalvraag horen ze niet als uitleg
+      const meaningQ = ['vi', 'nl', 'build'].includes(type) && String(it.lesson.id).startsWith('klank');
+      const rule = meaningQ ? null : tipFor(it);
       if (!again) noteRule(rule, ok);
       const tip = !ok && rule;
       // adaptieve hint: gaat dezelfde regel twee keer mis (of is hij zwak), dan staat de uitleg er meteen bij.
