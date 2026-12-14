@@ -981,7 +981,7 @@ function pairsStep(items) {
       <p class="muted" style="margin:0 0 12px;font-size:14px">${mode === 'mean' ? 'Tik links een Vietnamees woord en rechts de betekenis.' : 'Tik links op een geluid en rechts op het woord dat je hoort.'}</p>
       <div class="pairs">
         <div class="col">${L.map((it, k) => `<button class="card pb ${mode === 'mean' ? 'vi' : 'snd'}" data-l="${k}">${mode === 'mean' ? esc(vi(it.vi)) : '🔊'}</button>`).join('')}</div>
-        <div class="col">${R.map((it, k) => `<button class="card pb ${mode === 'sound' ? 'vi' : ''}" data-r="${k}">${esc(mode === 'mean' ? it.nl : vi(it.vi))}</button>`).join('')}</div>
+        <div class="col">${R.map((it, k) => `<button class="card pb ${mode === 'sound' ? 'vi' : ''}" data-r="${k}">${esc(mode === 'mean' ? meanOf(it) : vi(it.vi))}</button>`).join('')}</div>
       </div>`;
     let sl = null, sr = null, matched = 0, mistakes = 0;
     const missed = new Set();
@@ -1636,7 +1636,7 @@ function exStep(it, type) {
       const opts = shuffle([tt, ...alts]), right = tt.join();
       const lv = shuffle(Object.keys(VOICES).filter(x => AUDIO[vi(it.vi)]?.[x]))[0] || voice();
       st.innerHTML = `<div class="kicker">Welke twee tonen hoor je?</div>
-        <div class="card q">${playPair('rep')}<div class="muted" style="margin-top:8px">Het betekent: <b>${esc(it.nl)}</b></div></div>
+        <div class="card q">${playPair('rep')}<div class="muted" style="margin-top:8px">Het betekent: <b>${esc(meanOf(it))}</b></div></div>
         <div class="opts">${opts.map((o, j) => `<button class="card opt t2" data-k="${j}"><span class="t2i">${toneIcon(o[0])}${toneIcon(o[1])}</span>
           <span>${o.map((x, m) => `<b>${esc(syl[m].normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC'))}</b> ${TONES.names[x]}`).join(' + ')}</span></button>`).join('')}</div>
         ${checkBar}`;
@@ -1667,7 +1667,7 @@ function exStep(it, type) {
       const hidden = document.createElement('div');
       st.innerHTML = `<div class="kicker">Welke toon hoor je?</div>
         <div class="card q">${playPair('rep')}<div id="tpitch" class="pitch big"></div>
-          <div class="muted" style="margin-top:6px">Het woord betekent: <b>${esc(it.nl)}</b></div></div>
+          <div class="muted" style="margin-top:6px">Het woord betekent: <b>${esc(meanOf(it))}</b></div></div>
         <div class="topts">${opts.map((i, j) => `<button class="card topt" data-k="${j}">${toneIcon(i)}<span><b>${esc(TONES.names[i])}</b><small>${T_DESC[i]}</small></span></button>`).join('')}</div>
         ${checkBar}`;
       const chk = st.querySelector('#chk'), rep = st.querySelector('#rep'), reps = st.querySelector('#reps');
