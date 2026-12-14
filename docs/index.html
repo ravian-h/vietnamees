@@ -418,6 +418,28 @@
   @keyframes fall { to { top: 110%; transform: translateX(40px) rotate(540deg); } }
   @media (prefers-reduced-motion: reduce) { .confetti { display: none; } .node.cur .ring { animation: none; } }
   .back { font-weight: 800; }
+  /* fase 3: reeks, dagdoel, zwakke punten, adaptieve hint */
+  .streak { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.16); }
+  .streak.on { background: #fff; color: #e8590c; }
+  .bigring.full .rf { stroke: var(--gold); }
+  .bigring small { display: block; }
+  .weakcard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: -8px 0 22px; padding: 14px; border-radius: 20px;
+    background: #fff; border: 2px solid #ffd8a8; box-shadow: 0 4px 0 #ffd8a8; }
+  .weakcard:active { transform: translateY(3px); box-shadow: 0 1px 0 #ffd8a8; }
+  .wi { flex: none; width: 44px; height: 44px; border-radius: 14px; background: #fff4e6; display: grid; place-items: center; font-size: 22px; }
+  .wt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .wt small { font-size: 12px; font-weight: 800; color: #e8590c; text-transform: uppercase; letter-spacing: .05em; }
+  .wt b { font-size: 16px; line-height: 1.25; } .wt > span { font-size: 13px; color: var(--muted); }
+  .goalbox { text-align: left; background: #fff8ec; border-radius: 16px; padding: 12px 14px; margin: 0 0 16px; }
+  .goalbox .gl { display: flex; flex-direction: column; margin-bottom: 8px; }
+  .goalbox .gl span { font-size: 13px; color: var(--muted); }
+  .gbar { height: 12px; border-radius: 6px; background: #f3e3cf; overflow: hidden; }
+  .gbar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--gold), #ff8c42); transition: width .6s; }
+  .ahint { margin-top: 12px; background: #fff; border-radius: 14px; padding: 10px 12px; font-size: 15px; max-height: 32vh; overflow: auto; }
+  .ahint .kicker { margin: 0 0 4px; color: #e8590c; }
+  .ahint p { margin: 4px 0 0; }
+  .str { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
+  .str.zwak { background: #fff0e6; color: #e8590c; } .str.redelijk { background: #fff9db; color: #a07800; } .str.sterk { background: var(--green-soft); color: var(--green); }
   .row > .seg { flex: 1 1 auto !important; flex-wrap: wrap; justify-content: center; }
   .item { border-radius: 18px; }
 </style>
@@ -570,10 +592,63 @@ function chime(ok) {
 
 function grade(item, result) { // result: 'bad' | 'ok' | 'good'
   const s = srs[item.id] || { box: 0, due: 0 };
-  if (result === 'bad') { s.box = 0; s.due = Date.now(); }
+  if (result === 'bad') { s.box = 0; s.due = Date.now(); s.miss = (s.miss || 0) + 1; }
   else if (result === 'ok') { s.box = Math.max(1, s.box); s.due = Date.now() + DAY; }
   else { s.box = Math.min(s.box + 1, INTERVALS.length - 1); s.due = Date.now() + INTERVALS[s.box] * DAY; }
   srs[item.id] = s; save('vn.srs', srs);
+}
+
+// ---------- slimme progressie ----------
+// Geheugen per regel: de laatste 8 antwoorden op oefeningen bij die regel
+let rules = load('vn.rules', {});
+function noteRule(tip, ok) {
+  if (!tip?.id) return;
+  const r = rules[tip.id] || { h: [] };
+  r.h = [...r.h, ok ? 1 : 0].slice(-8); r.t = Date.now();
+  rules[tip.id] = r; save('vn.rules', rules);
+}
+function ruleStrength(tip) {
+  const h = rules[tip?.id]?.h || [];
+  if (h.length < 3) return null;
+  const acc = h.reduce((a, b) => a + b, 0) / h.length;
+  return acc < .6 ? 'zwak' : acc < .85 ? 'redelijk' : 'sterk';
+}
+const ruleScore = t => rules[t.id].h.reduce((x, y) => x + y, 0) / rules[t.id].h.length;
+const weakRules = () => allTips().filter(t => ruleStrength(t) === 'zwak').sort((a, b) => ruleScore(a) - ruleScore(b));
+// zwakke woorden: vaak fout en nog niet lang onthouden
+const weakness = it => { const s = srs[it.id] || {}; return (s.miss || 0) * 2 - (s.box || 0); };
+
+// Dagdoel en reeks: actieve oefentijd per dag (pauzes langer dan een minuut tellen niet)
+const dayKey = (d = new Date()) => d.toLocaleDateString('sv');
+let lastAct = 0, PRACTICE = false;
+function activity() {
+  const now = Date.now();
+  if (now - lastAct < 60000) { const d = load('vn.days', {}); d[dayKey()] = (d[dayKey()] || 0) + (now - lastAct); save('vn.days', d); }
+  lastAct = now;
+}
+document.addEventListener('click', () => { if (PRACTICE) activity(); }, true);
+const goalMin = () => settings?.goal || 10;
+const todayMin = () => Math.floor((load('vn.days', {})[dayKey()] || 0) / 60000);
+function streak() { // dagen op rij met het dagdoel gehaald (vandaag telt mee zodra het gehaald is)
+  const d = load('vn.days', {}), g = goalMin() * 60000, day = new Date();
+  if ((d[dayKey(day)] || 0) < g) day.setDate(day.getDate() - 1);
+  let n = 0;
+  while ((d[dayKey(day)] || 0) >= g) { n++; day.setDate(day.getDate() - 1); }
+  return n;
+}
+function goalHtml() {
+  const m = todayMin(), g = goalMin(), s = streak();
+  return `<div class="goalbox"><div class="gl"><b>${m >= g ? '🔥 Dagdoel gehaald!' : `Vandaag ${m} van ${g} minuten`}</b>
+    <span>${s ? `${s} ${s === 1 ? 'dag' : 'dagen'} op rij` : 'Haal je dagdoel en begin een reeks'}</span></div>
+    <div class="gbar"><i style="width:${Math.min(100, 100 * m / g)}%"></i></div></div>`;
+}
+
+// Oefen één zwakke regel: eerst de uitleg, dan oefeningen met de woorden van die regel
+function practiceRule(tip) {
+  CUR_PART = [];
+  const items = lessonItems(tip.from).filter(it => tip.items?.includes(itemIdx(it)) && srs[it.id]);
+  const steps = [tipStep(tip), ...(tip.pattern ? patternQuiz(tip, 3) : []), ...shuffle(items).slice(0, 5).map(it => exStep(it, mixType(it, true)))];
+  runSession(steps, home, stats => sessionDone(stats, ['Klaar', home], home));
 }
 
 // ---------- schermen ----------
@@ -600,13 +675,15 @@ function home() {
         <span class="nsub">${pd} van ${parts.length} delen${l.tips?.[0] ? ' · ' + md(l.tips[0].title) : ''}</span></span>
       <span class="chev">›</span></button>`;
   };
+  const tm = todayMin(), g = goalMin(), sk = streak(), weak = weakRules()[0];
   $app.innerHTML = `
     <section class="hero">
       <div class="hero-top">
-        <div><div class="eyebrow">Tiếng Việt · Hà Nội</div><h1>Chào ${esc(role().I)}!</h1></div>
-        <div class="bigring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" pathLength="100" class="rb"/>
-          <circle cx="26" cy="26" r="22" pathLength="100" class="rf" stroke-dasharray="${100 * ldone / LESSONS.length} 100"/></svg>
-          <span><b>${ldone}</b><small>/${LESSONS.length}</small></span></div>
+        <div><div class="eyebrow">Tiếng Việt · Hà Nội</div><h1>Chào ${esc(role().I)}!</h1>
+          <span class="streak ${sk ? 'on' : ''}">🔥 ${sk ? `${sk} ${sk === 1 ? 'dag' : 'dagen'} op rij` : 'Begin je reeks vandaag'}</span></div>
+        <div class="bigring ${tm >= g ? 'full' : ''}" title="Dagdoel"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" pathLength="100" class="rb"/>
+          <circle cx="26" cy="26" r="22" pathLength="100" class="rf" stroke-dasharray="${Math.min(100, 100 * tm / g)} 100"/></svg>
+          <span>${tm >= g ? '<b>✓</b><small>doel</small>' : `<b>${tm}</b><small>/${g} min</small>`}</span></div>
       </div>
       <button class="continue" id="cont"><span class="cplay">▶</span>
         <span class="ct"><small>${lessonDone(cl) ? 'Herhalen' : 'Ga verder'} · Les ${ci} · deel ${cp + 1}/${cn}</small>
@@ -614,9 +691,11 @@ function home() {
       <div class="hstats">
         <button class="hs ${due ? 'hot' : ''}" id="hrev"><b>${due}</b><span>te herhalen</span></button>
         <span class="hs"><b>${words}</b><span>woorden</span></span>
-        <button class="hs" id="htone"><b>${tstate().level}/6</b><span>tonen</span></button>
+        <span class="hs"><b>${ldone}/${LESSONS.length}</b><span>lessen af</span></span>
       </div>
     </section>
+    ${weak ? `<button class="weakcard" id="weak"><span class="wi">🎯</span><span class="wt"><small>Gaat nog vaak mis</small><b>${md(weak.title)}</b>
+      <span>Les ${LESSONS.indexOf(weak.from)} · oefen het 2 minuten</span></span><span class="chev">›</span></button>` : ''}
     ${CH().map((c, k) => {
       const ls = c.lessons.map(id => LESSONS.findIndex(l => l.id === id)).filter(i => i >= 0);
       const d = ls.filter(i => lessonDone(LESSONS[i])).length;
@@ -627,8 +706,8 @@ function home() {
         <div class="trail">${ls.map(node).join('')}</div></section>`;
     }).join('')}`;
   document.getElementById('cont').onclick = () => startPart(ci, cp);
-  document.getElementById('hrev').onclick = () => due ? review() : toast('Niets te herhalen. Oefen een deel, dan komen woorden op het juiste moment terug.');
-  document.getElementById('htone').onclick = toneTrainer;
+  document.getElementById('hrev').onclick = startReview;
+  document.getElementById('weak')?.addEventListener('click', () => practiceRule(weak));
   $app.querySelectorAll('.node').forEach(b => b.onclick = () => {
     const i = +b.dataset.l;
     if (!unlocked(i)) {
@@ -908,13 +987,24 @@ function mixType(it, withBuild) {
 // Herhalen: oefeningen met wat (bijna) vergeten is
 function review() {
   CUR_PART = [];
-  const items = shuffle(dueItems()).slice(0, 12);
+  // wat bijna vergeten is, de zwakste eerst; niets klaar? dan je zwakste woorden
+  const learnedItems = allItems().filter(it => srs[it.id]);
+  let pick = shuffle(dueItems()).sort((a, b) => weakness(b) - weakness(a)).slice(0, 12);
+  if (!pick.length) pick = shuffle(learnedItems).sort((a, b) => weakness(b) - weakness(a)).slice(0, 8);
+  // plus 2 woorden bij je zwakste regel, ook als ze nog niet aan de beurt zijn
+  const wr = weakRules()[0];
+  if (wr) pick.push(...shuffle(learnedItems.filter(it => tipFor(it) === wr && !pick.includes(it))).slice(0, 2));
+  const items = shuffle(pick);
   const steps = items.map(it => exStep(it, mixType(it, true)));
   if (items.length >= 4) steps.splice(Math.min(4, steps.length), 0, pairsStep(items.slice(0, 5)));
-  // af en toe een grammatica-patroon dat je al tegenkwam
-  const pats = unlockedPatterns();
-  if (pats.length && steps.length >= 4) steps.splice(steps.length - 2, 0, ...patternQuiz(shuffle(pats)[0], 2));
+  // een grammatica-patroon: bij voorkeur van een regel die nog vaak misgaat
+  const pats = unlockedPatterns(), weakPats = pats.filter(t => ruleStrength(t) === 'zwak');
+  if (pats.length && steps.length >= 4) steps.splice(steps.length - 2, 0, ...patternQuiz(shuffle(weakPats.length ? weakPats : pats)[0], weakPats.length ? 3 : 2));
   runSession(steps, home, stats => sessionDone(stats, ['Klaar', home], home));
+}
+function startReview() {
+  if (allItems().some(it => srs[it.id])) return review();
+  toast('Nog niets te herhalen. Oefen eerst een deel, dan komen woorden op het juiste moment terug.');
 }
 
 // ---------- grammatica: overzicht, gekleurde vakjes en patronen ----------
@@ -949,7 +1039,7 @@ function grammarScreen(openId) {
     ${tips.map((r, ri) => {
       const li = LESSONS.indexOf(r.from), done = lessonDone(r.from);
       return `<details class="card rule" data-r="${ri}" ${r.id === openId ? 'open' : ''}>
-        <summary><span class="lnum ${done ? 'done' : ''}">${done ? '✓' : li}</span><span><b>${md(r.title)}</b><br><span class="muted" style="font-size:13px">Les ${li} · ${esc(r.from.title)}</span></span></summary>
+        <summary><span class="lnum ${done ? 'done' : ''}">${done ? '✓' : li}</span><span><b>${md(r.title)}</b><br><span class="muted" style="font-size:13px">Les ${li} · ${esc(r.from.title)}</span>${ruleStrength(r) ? ` <span class="str ${ruleStrength(r)}">${ruleStrength(r)}</span>` : ''}</span></summary>
         <div class="rbody"><p>${md(r.text)}</p>${gexHtml(r.ex || [], ri)}
         ${r.pattern ? `<button class="btn primary block" data-pat="${r.id}">🔀 Oefen: ${esc(r.pattern.title)}</button>` : ''}</div></details>`;
     }).join('')}`;
@@ -1008,6 +1098,7 @@ function patternQuiz(rule, n) {
     chk.onclick = () => {
       const ok = opts[sel] === v;
       result = ok ? 'ok' : 'bad';
+      noteRule(rule, ok);
       chime(ok);
       st.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k] === v) x.classList.add('right'); });
       if (!ok) st.querySelector(`.opt[data-k="${sel}"]`).classList.add('wrong');
@@ -1094,23 +1185,28 @@ function sessionDone(stats, [label, next], back) {
   $app.innerHTML = `${pct >= 70 ? confetti() : ''}<div class="card done"><div class="big">${pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪'}</div><h2>Giỏi lắm!</h2>
     <p class="muted">Goed gedaan!</p>
     <div class="stats"><span><b>${stats.first}</b><span class="muted">oefeningen</span></span><span><b>${pct}%</b><span class="muted">in één keer goed</span></span></div>
+    ${goalHtml()}
     <button class="btn primary block" id="nx">${esc(label)}</button>
     <p class="center"><button class="muted" id="bk2" style="font-size:14px;text-decoration:underline">Terug</button></p></div>`;
   document.getElementById('nx').onclick = next;
   document.getElementById('bk2').onclick = back;
 }
 
+let SESSION = { miss: {}, inject() {} };
 // Stappen-motor. Een stap: { draw(stage, done) }; done('ok' | 'bad' | null).
 // Foute oefeningen komen aan het eind nog een keer terug.
 function runSession(steps, quit, finished) {
   const queue = [...steps];
   let total = queue.length, n = 0;
   const stats = { first: 0, right: 0 };
+  // fouten per regel in deze sessie; inject() zet extra stappen direct na de huidige
+  SESSION = { miss: {}, inject: extra => { queue.unshift(...extra); total += extra.length; } };
   function next() {
     document.querySelector('.overlay')?.remove();
     if (!queue.length) return finished(stats);
     const s = queue.shift();
     nav(null);
+    PRACTICE = true; activity();
     $app.innerHTML = `<div class="topbar"><button class="xbtn" id="quit" aria-label="Stoppen">✕</button>
       <div class="progress"><i style="width:${100 * n / total}%"></i></div>${voiceBtn()}</div><div class="stage" id="stage"></div>`;
     document.getElementById('quit').onclick = () => { audio.pause(); quit(); };
@@ -1230,7 +1326,17 @@ function exStep(it, type) {
       result = ok ? 'ok' : 'bad';
       chime(ok);
       if (!again) grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
-      const tip = !ok && tipFor(it);
+      const rule = tipFor(it);
+      if (!again) noteRule(rule, ok);
+      const tip = !ok && rule;
+      // adaptieve hint: gaat dezelfde regel twee keer mis (of is hij zwak), dan staat de uitleg er meteen bij.
+      // Bij de tweede fout komt er ook een korte patroon-oefening achteraan.
+      let auto = false;
+      if (tip) {
+        const m = SESSION.miss[tip.id] = (SESSION.miss[tip.id] || 0) + 1;
+        auto = m >= 2 || ruleStrength(tip) === 'zwak';
+        if (m === 2 && tip.pattern) SESSION.inject(patternQuiz(tip, 2));
+      }
       const sh = document.createElement('div');
       sh.className = 'sheet ' + (ok ? 'ok' : 'bad');
       sh.innerHTML = `<div class="in"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1">
@@ -1238,7 +1344,8 @@ function exStep(it, type) {
           <div class="sent">${sentHtml(it)}</div><div class="muted">${esc(it.nl)}</div></div>
           <span class="pair small">${playPair('fp', false).replace(/^<span class="pair">|<\/span>$/g, '')}</span></div>
         <div class="wpop" hidden></div>
-        <div class="row">${tip ? '<button class="btn" id="why">💡 Waarom?</button>' : ''}<button class="btn primary" id="nx">Verder</button></div></div>`;
+        ${auto ? `<div class="ahint"><div class="kicker">💡 Dit gaat vaker mis</div><b>${md(tip.title)}</b><p>${md(tip.text)}</p></div>` : ''}
+        <div class="row">${tip ? `<button class="btn" id="why">💡 ${auto ? 'Voorbeelden' : 'Waarom?'}</button>` : ''}<button class="btn primary" id="nx">Verder</button></div></div>`;
       st.appendChild(sh);
       bindWords(sh, it);
       const fp = bindPair(sh, 'fp', it.vi);
@@ -1385,7 +1492,7 @@ function flashcards(items, title, back) {
   let dir = settings.dir || 'vi';
   const goBack = () => back != null ? lesson(back) : home();
   function draw() {
-    nav(null);
+    nav(null); PRACTICE = true;
     if (!deck.length) return finish(`${total} kaarten geoefend`, '🎉', goBack);
     const it = deck[0];
     const front = dir === 'vi'
@@ -1438,7 +1545,7 @@ function quiz(i, listen) {
   });
   let n = 0, score = 0;
   function draw() {
-    nav(null);
+    nav(null); PRACTICE = true;
     if (n >= qs.length) return finish(`${score} van de ${qs.length} goed`, score === qs.length ? '🏆' : score >= qs.length * .7 ? '🎉' : '💪', () => lesson(i));
     const { it, type, opts } = qs[n];
     const ask = { vi: 'Wat betekent', nl: 'Hoe zeg je in het Vietnamees', listen: 'Wat hoor je?' }[type];
@@ -1457,6 +1564,7 @@ function quiz(i, listen) {
       if (!ok) b.classList.add('wrong');
       if (ok) score++;
       grade(it, ok ? ((srs[it.id]?.box || 0) ? 'good' : 'ok') : 'bad');
+      noteRule(tipFor(it), ok);
       if (type !== 'listen' || !ok) play(it.vi);
       setTimeout(() => { n++; draw(); }, ok ? 1100 : 2200);
     });
@@ -1481,7 +1589,7 @@ function playSeq(list) { // [[tekst, stem, slot], ...] achter elkaar
 }
 
 function toneTrainer() {
-  nav('tones');
+  nav('tones'); PRACTICE = true;
   let st = tstate();
   let showFirst = load('vn.tones.show', st.level <= 2);
   let q, answered = null, msg = '', timer;
@@ -1574,6 +1682,7 @@ function finish(text, emoji, next) {
   nav(null);
   $app.innerHTML = `${confetti()}<div class="card done"><div class="big">${emoji}</div><h2>Giỏi lắm!</h2>
     <p class="muted">Goed gedaan! ${esc(text)}.</p>
+    ${goalHtml()}
     <button class="btn primary block" id="nx">Verder</button></div>`;
   document.getElementById('nx').onclick = next;
 }
@@ -1603,6 +1712,11 @@ function setup() {
           <p>Tijdens het oefenen wissel je altijd van stem met 🗣 bovenin, en met 🐢 hoor je alles langzaam.</p>
         </div>
         ${first ? '' : `<div class="setting">
+          <label>Dagdoel</label>
+          <span class="seg">${[5, 10, 15, 20].map(n => `<button data-g="${n}" class="${(s.goal || 10) === n ? 'on' : ''}">${n} min</button>`).join('')}</span>
+          <p>Hoeveel minuten je per dag wilt oefenen. Haal je het elke dag, dan groeit je reeks 🔥.</p>
+        </div>
+        <div class="setting">
           <label>Geluidjes bij goed en fout</label>
           <span class="seg"><button data-s="1" class="${s.sounds !== false ? 'on' : ''}">Aan</button><button data-s="0" class="${s.sounds === false ? 'on' : ''}">Uit</button></span>
         </div>
@@ -1618,6 +1732,7 @@ function setup() {
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
     $app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s.sounds = b.dataset.s === '1'; settings = { ...s }; chime(true); draw(); });
+    $app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { s.goal = +b.dataset.g; draw(); });
     $app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { s.skipIntro = b.dataset.i === '0'; draw(); });
     document.getElementById('ok').onclick = () => { settings = s; save('vn.settings', s); home(); };
     document.getElementById('bk')?.addEventListener('click', home);
@@ -1631,6 +1746,7 @@ function setup() {
 // ---------- tabbalk, meldingen en confetti ----------
 function nav(active) {
   const t = document.getElementById('tabs');
+  PRACTICE = false;
   t.hidden = !active;
   document.body.classList.toggle('tabs', !!active);
   t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
@@ -1640,7 +1756,7 @@ function nav(active) {
 document.querySelectorAll('#tabs [data-tab]').forEach(b => b.onclick = () => {
   audio.pause();
   ({ home, tones: toneTrainer, rules: () => grammarScreen(), set: setup,
-     rev: () => dueItems().length ? review() : toast('Niets te herhalen. Oefen een deel, dan komen woorden op het juiste moment terug.') })[b.dataset.tab]();
+     rev: startReview })[b.dataset.tab]();
 });
 function toast(msg) {
   document.querySelector('.toast')?.remove();
@@ -1652,6 +1768,7 @@ function toast(msg) {
 const confetti = () => `<div class="confetti" aria-hidden="true">${Array.from({ length: 40 }, () =>
   `<i style="left:${Math.random() * 100}%;background:${shuffle(['#e5383b', '#ffbf1f', '#1fa463', '#4c6ef5', '#ff8c42', '#cc5de8'])[0]};animation-delay:${(Math.random() * .6).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;transform:rotate(${Math.random() * 360 | 0}deg)"></i>`).join('')}</div>`;
 
+allTips(); // geeft elke regel zijn id (voor het geheugen per regel)
 settings ? home() : setup();
 
 // Offline werken + automatisch bijwerken als er een nieuwe versie online staat
