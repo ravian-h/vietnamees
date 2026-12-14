@@ -1926,9 +1926,17 @@ function toneTrainer() {
 // Opnemen met de microfoon tot je stil bent (of max. 2,6 s). Tik nog eens = stoppen.
 const MIC = { busy: false, stop: null };
 async function recordVoice(onLevel, maxMs = 2600) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  // iPhone: het geluid moet in dezelfde tik aangemaakt worden, dus vóór het wachten op de microfoon
+  stopSound();
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  await ctx.resume();
+  const resumed = ctx.resume().catch(() => {});
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  } catch (e) { ctx.close(); throw e; }
+  // niet eeuwig wachten als de iPhone het geluid niet start
+  await Promise.race([resumed, new Promise(r => setTimeout(r, 1500))]);
+  if (ctx.state !== 'running') { stream.getTracks().forEach(t => t.stop()); ctx.close(); throw new Error('suspended'); }
   const sr = ctx.sampleRate, src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
   const chunks = [], t0 = performance.now();
   let voiced = false, quietSince = 0;
@@ -1951,6 +1959,8 @@ async function recordVoice(onLevel, maxMs = 2600) {
       if ((voiced && quietSince && now - quietSince > 450) || now - t0 > maxMs) stop();
     };
     src.connect(proc); proc.connect(ctx.destination);
+    // noodrem: stop altijd, ook als er geen geluid binnenkomt
+    setTimeout(() => { if (MIC.stop === stop) stop(); }, maxMs + 1200);
   });
 }
 // Toonhoogte per 20 ms (zelfde methode als build.py voor de stemmen), null = geen stem
@@ -2038,7 +2048,7 @@ function mountSay(el, text, onResult) {
     mic.classList.add('rec'); hint.textContent = 'Ik luister… zeg het nu'; verdict.innerHTML = '';
     let rec;
     try { rec = await recordVoice(r => mic.style.setProperty('--lv', Math.min(1, r * 10).toFixed(2))); }
-    catch { mic.classList.remove('rec'); hint.textContent = 'Geen toegang tot de microfoon. Sta de microfoon toe (iPhone: Instellingen › Safari › Microfoon).'; return; }
+    catch (e) { mic.classList.remove('rec'); hint.textContent = e?.message === 'suspended' ? 'Tik op 🎤 en zeg het woord.' : 'Geen toegang tot de microfoon. Sta de microfoon toe (iPhone: Instellingen › Safari › Microfoon).'; return; }
     mic.classList.remove('rec');
     const r = judgeTone(rec, t, ti, v);
     const vw = r.ok != null ? judgeVowel(rec, t) : null;
