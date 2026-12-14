@@ -328,6 +328,7 @@ def main():
             p.unlink()
 
     js = "window.LESSONS = " + json.dumps(data["lessons"], ensure_ascii=False, indent=1) + ";\n"
+    js += "window.CHAPTERS = " + json.dumps(data.get("chapters", []), ensure_ascii=False) + ";\n"
     js += "window.WORDS = " + json.dumps(words, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "window.TONES = " + json.dumps({"names": TONE_NAMES, "sets": TONE_SETS}, ensure_ascii=False) + ";\n"
     js += "window.AUDIO = " + json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + ";\n"

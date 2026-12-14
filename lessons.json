@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Bronbestand met alle lessen, in volgorde. Elke les draait om één regel (de tip). {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander aanspreekt. Tip-voorbeelden: [vi, nl, vakjes]; vakjes = één label per woord (wie tijd doet wat hoe tal vraag niet beleefd). pattern = patroon-oefening. dialog = mini-gesprek: ['a', zin, nl] = de ander, ['me', [goed, fout, fout], nl] = jij kiest. Na een wijziging: draai 'python build.py'.",
+  "_uitleg": "Bronbestand met alle lessen, in volgorde. Elke les draait om één regel (de tip). {I} = hoe jij jezelf noemt (anh of em), {you} = hoe je de ander aanspreekt. Tip-voorbeelden: [vi, nl, vakjes]; vakjes = één label per woord (wie tijd doet wat hoe tal vraag niet beleefd). pattern = patroon-oefening. dialog = mini-gesprek: ['a', zin, nl] = de ander, ['me', [goed, fout, fout], nl] = jij kiest. Na een wijziging: draai 'python build.py'. 'parts' (optioneel): delen van een les, elk met één onderwerp: [{t: titel, i: [itemnummers]}]. Zonder 'parts' deelt de app de les zelf op in stukjes van 3-4. 'chapters': hoofdstukken met de les-id's in volgorde.",
   "lessons": [
     {
       "id": "klank0",
@@ -102,6 +102,45 @@
             "ok": 0,
             "why": "Het streepje naar rechts is sắc: de toon stijgt. Bà (streepje naar links) daalt, ba is vlak."
           }
+        }
+      ],
+      "parts": [
+        {
+          "t": "a, i, u",
+          "i": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "t": "e en ê",
+          "i": [
+            3,
+            4
+          ]
+        },
+        {
+          "t": "o en ô",
+          "i": [
+            5,
+            6
+          ]
+        },
+        {
+          "t": "ơ en ư",
+          "i": [
+            7,
+            8
+          ]
+        },
+        {
+          "t": "Drie tonen: ba, bà, bé",
+          "i": [
+            9,
+            10,
+            11
+          ]
         }
       ]
     },
@@ -207,6 +246,45 @@
             "why": "Het puntje onder de e is nặng: kort, laag en afgeknepen. Bà daalt rustig, ba is vlak."
           }
         }
+      ],
+      "parts": [
+        {
+          "t": "b, m, n",
+          "i": [
+            0,
+            7,
+            8
+          ]
+        },
+        {
+          "t": "h, l, t",
+          "i": [
+            5,
+            6,
+            9
+          ]
+        },
+        {
+          "t": "De k-klank: c en k",
+          "i": [
+            1,
+            2
+          ]
+        },
+        {
+          "t": "đ en d (= z!)",
+          "i": [
+            3,
+            4
+          ]
+        },
+        {
+          "t": "De korte toon: nặng",
+          "i": [
+            10,
+            11
+          ]
+        }
       ]
     },
     {
@@ -311,6 +389,45 @@
             "why": "Ngã (golfje) stijgt en breekt halverwege. Hỏi (haakje) zakt juist weg."
           }
         }
+      ],
+      "parts": [
+        {
+          "t": "r en g",
+          "i": [
+            0,
+            1
+          ]
+        },
+        {
+          "t": "s en x: allebei een s",
+          "i": [
+            2,
+            3
+          ]
+        },
+        {
+          "t": "v en qu",
+          "i": [
+            4,
+            5
+          ]
+        },
+        {
+          "t": "Vlak, laag en hoog",
+          "i": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "t": "hỏi, ngã en nặng",
+          "i": [
+            9,
+            10,
+            11
+          ]
+        }
       ]
     },
     {
@@ -407,6 +524,37 @@
             "why": "Ph is altijd een f: phở klinkt als 'fuh'."
           }
         }
+      ],
+      "parts": [
+        {
+          "t": "ch en tr: tj",
+          "i": [
+            0,
+            1
+          ]
+        },
+        {
+          "t": "nh, ng en ngh",
+          "i": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "t": "kh en gi",
+          "i": [
+            5,
+            8
+          ]
+        },
+        {
+          "t": "ph en th",
+          "i": [
+            6,
+            7
+          ]
+        }
       ]
     },
     {
@@ -502,6 +650,43 @@
             "ok": 0,
             "why": "Woorden op -p, -t, -c of -ch hebben alleen sắc of nặng."
           }
+        }
+      ],
+      "parts": [
+        {
+          "t": "Eindigen op m en n",
+          "i": [
+            0,
+            1
+          ]
+        },
+        {
+          "t": "Korte ă en â",
+          "i": [
+            2,
+            3
+          ]
+        },
+        {
+          "t": "Eindigen op nh en ng",
+          "i": [
+            4,
+            5
+          ]
+        },
+        {
+          "t": "Ingeslikt: t en p",
+          "i": [
+            6,
+            7
+          ]
+        },
+        {
+          "t": "Ingeslikt: c en ch",
+          "i": [
+            8,
+            9
+          ]
         }
       ]
     },
@@ -600,6 +785,38 @@
             "ok": 0,
             "why": "Aan het eind van een woord schrijf je ưa (mưa), vóór een eindklank ươ (nước)."
           }
+        }
+      ],
+      "parts": [
+        {
+          "t": "ai, ay en ơi",
+          "i": [
+            0,
+            1,
+            8
+          ]
+        },
+        {
+          "t": "ươ en ưa",
+          "i": [
+            2,
+            3
+          ]
+        },
+        {
+          "t": "uô en ua",
+          "i": [
+            4,
+            5
+          ]
+        },
+        {
+          "t": "iê en ia",
+          "i": [
+            6,
+            7,
+            9
+          ]
         }
       ]
     },
@@ -2245,6 +2462,52 @@
           ],
           "Slaap lekker!"
         ]
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "title": "Klanken & tonen",
+      "sub": "Eerst horen, dan lezen: letters, klanken en de zes tonen",
+      "emoji": "🔤",
+      "lessons": [
+        "klank0",
+        "klank1",
+        "klank2",
+        "klank3",
+        "klank4",
+        "klank5"
+      ]
+    },
+    {
+      "title": "Eerste gesprekjes",
+      "sub": "Groeten, jezelf voorstellen en zeggen wat je doet",
+      "emoji": "👋",
+      "lessons": [
+        "hallo",
+        "wie",
+        "doen",
+        "niet"
+      ]
+    },
+    {
+      "title": "Vragen & vertellen",
+      "sub": "Hoe het gaat, vragen stellen en wanneer iets gebeurt",
+      "emoji": "❓",
+      "lessons": [
+        "hoe",
+        "vragen",
+        "tijd"
+      ]
+    },
+    {
+      "title": "Het dagelijks leven",
+      "sub": "Tellen, familie en een avond samen",
+      "emoji": "🏮",
+      "lessons": [
+        "tellen",
+        "familie",
+        "avond"
       ]
     }
   ]
