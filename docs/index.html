@@ -1363,7 +1363,8 @@ function setup() {
         </div>`}
         <button class="btn primary block" id="ok" ${s.role ? '' : 'disabled'}>${first ? 'Beginnen' : 'Opslaan'}</button>
         ${first ? '' : `<p class="center"><button class="muted" id="upd" style="font-size:13px;text-decoration:underline" onclick="forceUpdate()">🔄 App bijwerken</button>
-          &nbsp;·&nbsp; <button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>`}
+          &nbsp;·&nbsp; <button class="muted" id="reset" style="font-size:13px;text-decoration:underline">Voortgang wissen</button></p>
+          <p class="center muted" id="ver" style="font-size:12px">Versie: ${APP_VERSION}</p>`}
       </div>`;
     $app.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { s.role = b.dataset.role; draw(); });
     $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { s.voice = b.dataset.v; settings = { ...s }; play('Xin chào'); draw(); });
@@ -1389,8 +1390,17 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     check();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   });
+  // audio op de achtergrond aanvullen voor offline gebruik
+  navigator.serviceWorker.ready.then(reg => reg.active?.postMessage('fill'));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
 }
+// versienummer van de draaiende app (te zien onderaan de instellingen)
+var APP_VERSION = 'onbekend';
+navigator.serviceWorker?.ready.then(reg => {
+  const ch = new MessageChannel();
+  ch.port1.onmessage = e => { APP_VERSION = e.data; const v = document.getElementById('ver'); if (v) v.textContent = 'Versie: ' + e.data; };
+  reg.active?.postMessage('version', [ch.port2]);
+});
 // noodknop in de instellingen: alles opnieuw ophalen
 async function forceUpdate() {
   if (!confirm('De app opnieuw van internet halen? Je voortgang blijft bewaard.')) return;
