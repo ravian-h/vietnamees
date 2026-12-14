@@ -498,6 +498,8 @@
   .wtx { flex: 1; min-width: 0; display: flex; flex-direction: column; } .wtx b { font-size: 17px; } .wtx span { font-size: 14px; color: var(--muted); }
   .wpl { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--red-soft); color: var(--red); }
   .wrow.playing .wpl { background: var(--red); color: #fff; }
+  .opt.t2 { display: flex; align-items: center; gap: 12px; }
+  .t2i { display: inline-flex; gap: 2px; flex: none; } .t2i .ticon { width: 32px; height: 20px; } .t2i .ticon path { stroke: var(--red); }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -1108,7 +1110,10 @@ function choicePool(it) {
 }
 
 // Oefentype voor de mix: zinnen → luisteren-en-bouwen of gat invullen; losse woorden → luisteren, vertalen of toon
+// twee lettergrepen zonder anh/em: geschikt voor de toonpaar-oefening
+const twoSyl = it => !it.vi.includes('{') && vi(it.vi).replace(/[.,?!…]/g, '').trim().split(/\s+/).length === 2 && !!AUDIO[vi(it.vi)];
 function mixType(it, withBuild) {
+  if (twoSyl(it) && Math.random() < .3) return 'tone2';
   if (it.lesson.klank && !multi(it)) return shuffle(['listen', 'listen', toneOk(it) ? 'tone' : 'listen', 'nl'])[0];
   if (multi(it)) return shuffle([...(realToks(it).length >= 3 ? ['hear', 'gap'] : ['gap', 'nl']), ...(withBuild ? ['build'] : [])])[0];
   return shuffle(['listen', 'nl', ...(withBuild ? ['vi'] : []), ...(toneOk(it) ? ['tone'] : [])])[0];
@@ -1549,6 +1554,40 @@ function exStep(it, type) {
         if (!ok) st.querySelector(`.tile[data-k="${sel}"]`).classList.add('wrong');
         chk.parentNode.parentNode.remove();
         feedback(ok);
+      };
+      return;
+    }
+    // toonpaar: twee lettergrepen, kies de combinatie van tonen
+    if (type === 'tone2') {
+      const syl = vi(it.vi).toLowerCase().replace(/[.,?!…]/g, '').trim().split(/\s+/), tt = syl.map(toneOfSyl);
+      const alts = [];
+      for (let g = 0; alts.length < 2 && g < 50; g++) {
+        const c = [...tt], k = Math.random() * 2 | 0;
+        c[k] = shuffle([0, 1, 2, 3, 4, 5].filter(x => x !== tt[k]))[0];
+        if (!alts.some(a => a.join() === c.join())) alts.push(c);
+      }
+      const opts = shuffle([tt, ...alts]), right = tt.join();
+      const lv = shuffle(Object.keys(VOICES).filter(x => AUDIO[vi(it.vi)]?.[x]))[0] || voice();
+      st.innerHTML = `<div class="kicker">Welke twee tonen hoor je?</div>
+        <div class="card q">${playPair('rep')}<div class="muted" style="margin-top:8px">Het betekent: <b>${esc(it.nl)}</b></div></div>
+        <div class="opts">${opts.map((o, j) => `<button class="card opt t2" data-k="${j}"><span class="t2i">${toneIcon(o[0])}${toneIcon(o[1])}</span>
+          <span>${o.map((x, m) => `<b>${esc(syl[m].normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC'))}</b> ${TONES.names[x]}`).join(' + ')}</span></button>`).join('')}</div>
+        ${checkBar}`;
+      const chk = st.querySelector('#chk');
+      let sel = null;
+      play(it.vi, bindPair(st, 'rep', it.vi), lv);
+      st.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        if (result) return;
+        sel = +b.dataset.k;
+        st.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+        chk.disabled = false;
+      });
+      chk.onclick = () => {
+        const ok = opts[sel].join() === right;
+        st.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); if (opts[+x.dataset.k].join() === right) x.classList.add('right'); });
+        if (!ok) st.querySelector(`.opt[data-k="${sel}"]`).classList.add('wrong');
+        chk.parentNode.parentNode.remove();
+        feedback(ok, lv);
       };
       return;
     }
