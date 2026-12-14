@@ -440,6 +440,52 @@
   .ahint p { margin: 4px 0 0; }
   .str { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; vertical-align: middle; }
   .str.zwak { background: #fff0e6; color: #e8590c; } .str.redelijk { background: #fff9db; color: #a07800; } .str.sterk { background: var(--green-soft); color: var(--green); }
+  /* ===== animaties ===== */
+  #app.enter { animation: screenIn .32s cubic-bezier(.2,.8,.2,1); }
+  @keyframes screenIn { from { opacity: 0; } } /* geen transform: dat zou de vaste balken onderin laten verspringen */
+  .stage > .card, .stage > .kicker, .lhead { animation: rise .4s cubic-bezier(.2,.9,.25,1.1) both; }
+  .node, .pcard, .opt, .topt, .chapter, .weakcard, .more .btn, .tile, .pb { animation: rise .45s cubic-bezier(.2,.9,.25,1.2) both; }
+  .trail > :nth-child(2), .plist > :nth-child(2), .opts > :nth-child(2), .bank > :nth-child(2), .col > :nth-child(2) { animation-delay: .05s; }
+  .trail > :nth-child(3), .plist > :nth-child(3), .opts > :nth-child(3), .bank > :nth-child(3), .col > :nth-child(3) { animation-delay: .1s; }
+  .trail > :nth-child(4), .plist > :nth-child(4), .opts > :nth-child(4), .bank > :nth-child(4), .col > :nth-child(4) { animation-delay: .15s; }
+  .trail > :nth-child(5), .plist > :nth-child(5), .bank > :nth-child(5), .col > :nth-child(5) { animation-delay: .2s; }
+  .trail > :nth-child(n+6), .plist > :nth-child(n+6), .bank > :nth-child(n+6) { animation-delay: .25s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+  .hero { background-size: 100% 100%, 220% 220%; animation: rise .4s cubic-bezier(.2,.9,.25,1.1) both, heroShift 12s ease-in-out infinite alternate; }
+  @keyframes heroShift { to { background-position: 0 0, 100% 50%; } }
+  .hero::before { content: ''; position: absolute; width: 140px; height: 140px; border-radius: 50%; left: -40px; top: -50px;
+    background: radial-gradient(circle, rgba(255,255,255,.25), transparent 70%); animation: float 7s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes float { to { transform: translate(60px, 30px) scale(1.2); } }
+  .streak.on { animation: flame 1.8s ease-in-out infinite; }
+  @keyframes flame { 50% { transform: scale(1.06) rotate(-1deg); box-shadow: 0 0 18px rgba(255,191,31,.7); } }
+  .sring .rf, .bigring .rf { animation: ringIn 1s cubic-bezier(.3,.8,.3,1) both .15s; }
+  @keyframes ringIn { from { stroke-dashoffset: 100; } }
+  .bigring .rf { stroke-dashoffset: 0; }
+  .progress > i { position: relative; overflow: hidden; }
+  .progress > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+    transform: translateX(-100%); animation: shine 2.4s ease-in-out infinite; }
+  @keyframes shine { 60%, 100% { transform: translateX(100%); } }
+  .opt.right, .topt.right, .tile.right { position: relative; }
+  .opt.right::after, .topt.right::after { content: '✓'; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 900; color: var(--green);
+    animation: tick .35s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes tick { from { transform: translateY(-50%) scale(0); } }
+  .sheet.ok::before { content: ''; position: absolute; left: 50%; top: 0; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%);
+    box-shadow: -60px -20px 0 var(--gold), 50px -30px 0 var(--green), -20px -45px 0 #4c6ef5, 30px -10px 0 var(--orange), 80px -40px 0 #cc5de8, -90px -35px 0 var(--red);
+    animation: burst .6s ease-out both; opacity: 0; }
+  @keyframes burst { 0% { opacity: 1; transform: translate(-50%, 0) scale(.2); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1.4); } }
+  .tabbar button.on svg { animation: tabPop .4s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes tabPop { 40% { transform: scale(1.25) translateY(-2px); } }
+  .mic.rec { animation: micPulse 1.2s ease-in-out infinite; }
+  @keyframes micPulse { 50% { transform: scale(1.06); } }
+  .continue .cplay { animation: nudge 2.6s ease-in-out infinite; }
+  @keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.12); } 90% { transform: scale(.96); } }
+  .lemoji { display: inline-block; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+  .count { display: inline-block; }
+  @media (prefers-reduced-motion: reduce) {
+    #app.enter, .node, .pcard, .opt, .topt, .chapter, .weakcard, .more .btn, .tile, .pb, .hero, .hero::before, .streak.on, .sring .rf, .bigring .rf,
+    .progress > i::after, .continue .cplay, .lemoji, .mic.rec, .tabbar button.on svg { animation: none !important; }
+  }
   /* fase 4: inspreken */
   .modes { display: flex; width: 100%; margin: -6px 0 14px; }
   .modes button { flex: 1; padding: 9px; font-size: 15px; }
@@ -723,6 +769,13 @@ function home() {
           <span class="ch-n">${d}/${ls.length}</span></div>
         <div class="trail">${ls.map(node).join('')}</div></section>`;
     }).join('')}`;
+  // getallen tellen op
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $app.querySelectorAll('.hs b').forEach(b => {
+    const m = b.textContent.match(/^(\d+)(.*)$/); if (!m || +m[1] < 2) return;
+    const end = +m[1], t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 700); b.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + m[2]; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
   document.getElementById('cont').onclick = () => startPart(ci, cp);
   document.getElementById('hrev').onclick = startReview;
   document.getElementById('weak')?.addEventListener('click', () => practiceRule(weak));
@@ -1924,6 +1977,8 @@ function setup() {
 function nav(active) {
   const t = document.getElementById('tabs');
   PRACTICE = false;
+  // nieuw scherm: zacht inschuiven
+  $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
   t.hidden = !active;
   document.body.classList.toggle('tabs', !!active);
   t.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
