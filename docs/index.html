@@ -644,6 +644,10 @@ const pitchOf = (t, v = voice()) => window.AUDIO?.[t]?.[v]?.p;
 const audio = new Audio();
 audio.preservesPitch = true;
 let lastPlay = null;
+// uitgesteld afspelen: vervalt zodra je naar een ander scherm of de volgende vraag gaat
+let playGen = 0;
+const playLater = (ms, ...a) => { const g = playGen; setTimeout(() => g === playGen && play(...a), ms); };
+const stopSound = () => { playGen++; audio._done = null; audio.pause(); };
 function play(text, el, v = voice(), slot, slow = false) {
   const t = vi(text);
   const entry = window.AUDIO?.[t]?.[v];
@@ -1278,7 +1282,7 @@ function patternQuiz(rule, n) {
       const fp = bindPair(sh, 'fp', v.vi);
       sh.querySelector('#why').onclick = () => showTip(rule);
       sh.querySelector('#nx').onclick = () => done(result);
-      setTimeout(() => play(v.vi, fp), 380);
+      playLater(380, v.vi, fp);
     };
   } }));
 }
@@ -1375,9 +1379,10 @@ function runSession(steps, quit, finished) {
     const s = queue.shift();
     nav(null);
     PRACTICE = true; activity();
+    stopSound();
     $app.innerHTML = `<div class="topbar"><button class="xbtn" id="quit" aria-label="Stoppen">✕</button>
       <div class="progress"><i style="width:${100 * n / total}%"></i></div>${combo >= 3 ? `<span class="combo">🔥 ${combo}</span>` : ''}${voiceBtn()}</div><div class="stage" id="stage"></div>`;
-    document.getElementById('quit').onclick = () => { audio.pause(); quit(); };
+    document.getElementById('quit').onclick = () => { stopSound(); quit(); };
     bindVoice();
     scrollTo(0, 0);
     s.draw(document.getElementById('stage'), res => {
@@ -1526,7 +1531,7 @@ function exStep(it, type) {
       const fp = bindPair(sh, 'fp', it.vi);
       sh.querySelector('#why')?.addEventListener('click', () => showTip(tip));
       sh.querySelector('#nx').onclick = () => done(result);
-      setTimeout(() => { play(it.vi, fp, v); }, 380); // na het geluidje
+      playLater(380, it.vi, fp, v); // na het geluidje
     }
     const checkBar = '<div class="actions"><div class="row"><button class="btn primary" id="chk" disabled>Controleer</button></div></div>';
     if (type === 'build' || type === 'hear') {
@@ -1794,7 +1799,8 @@ function playSeq(list) { // [[tekst, stem, slot], ...] achter elkaar
   if (!list.length) return;
   const [t, v, slot] = list[0];
   play(t, null, v, slot);
-  audio._done = () => { audio._done = null; setTimeout(() => playSeq(list.slice(1)), 350); };
+  const g = playGen;
+  audio._done = () => { audio._done = null; setTimeout(() => g === playGen && playSeq(list.slice(1)), 350); };
 }
 
 function toneTrainer() {
@@ -2201,6 +2207,7 @@ function setup() {
 
 // ---------- tabbalk, meldingen en confetti ----------
 function nav(active) {
+  stopSound();
   const t = document.getElementById('tabs');
   PRACTICE = false;
   // nieuw scherm: zacht inschuiven
