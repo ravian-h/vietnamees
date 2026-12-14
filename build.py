@@ -155,6 +155,10 @@ def tts():
     return _tts
 
 
+# (stem, woord) -> andere stem. 'to' van man2 klinkt als 'tư/tu' in plaats van een open o.
+BAD_AUDIO = {("man2", "to"): "man"}
+
+
 def synth(vkey, text, tries=6):
     """Maak een opname; probeer opnieuw als er een los klankje of iets raars in zit."""
     from audio_check import artifact
@@ -320,6 +324,11 @@ def main():
             elif " " not in t.strip():
                 # losse lettergreep: klopt de toon van deze opname? (voor de oefening 'toon kiezen')
                 manifest[t][vkey]["ok"] = bool(tone_score(tone_of(t), cache.get(fn, []), ref[vkey])[1])
+
+    # opnames die fout klinken (gemeten of gehoord): gebruik die van een andere stem
+    for (vkey, t), other in BAD_AUDIO.items():
+        if t in manifest and other in manifest[t]:
+            manifest[t][vkey] = dict(manifest[t][other])
 
     # oude audiobestanden die niet meer gebruikt worden opruimen
     used = {m["f"] for v in manifest.values() for m in v.values()}
