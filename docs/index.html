@@ -2216,6 +2216,7 @@ function soundTrainer() {
     saveS();
     draw();
     if (unlocked) { toast('🔓 Nieuw: ' + G[st.open - 1].name); confetti(); }
+    setTimeout(() => $app.querySelector('#nx')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
     // na een fout: hoor het verschil, eerst het goede woord, dan jouw keuze, dan weer het goede
     if (!ok) playLater(380, q.letter + q.f, null, q.v);
     else playLater(380, q.letter + q.f, null, q.v);
